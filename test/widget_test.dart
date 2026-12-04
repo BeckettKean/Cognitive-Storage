@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:cognitive_storage/app.dart';
 import 'package:cognitive_storage/core/database/app_database.dart';
@@ -252,6 +253,77 @@ void main() {
     await tester.tap(find.text('我'));
     await tester.pumpAndSettle();
     expect(find.text('观察者 #01'), findsWidgets);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('iPhone 15 Pro mobile layout & Brain glass hold-drag-release menu',
+      (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    // iPhone 15 Pro logical dimensions (393 x 852) with Dynamic Island top inset
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.padding = const FakeViewPadding(top: 59, bottom: 34);
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetPadding();
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+        ],
+        child: const CognitiveStorageApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Bottom glass Brain trigger visible
+    final brainFinder = find.byIcon(LucideIcons.brain);
+    expect(brainFinder, findsOneWidget);
+
+    // Tap Brain to open 3x2 glass menu -> morphs to Close (X)
+    await tester.tap(brainFinder);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(LucideIcons.x), findsOneWidget);
+
+    // Select '资产' from 3x2 menu
+    await tester.tap(find.text('资产'));
+    await tester.pumpAndSettle();
+    expect(find.text('主力开发工作站主机'), findsOneWidget);
+    expect(find.byIcon(LucideIcons.brain), findsOneWidget);
+
+    // Open menu again and switch to '我' (Profile)
+    await tester.tap(find.byIcon(LucideIcons.brain));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('我'));
+    await tester.pumpAndSettle();
+
+    // Verify all 4 controls fit cleanly: Feature, 阶段时间线, Memory, and Pen icon
+    expect(find.text('Feature'), findsOneWidget);
+    expect(find.text('阶段时间线'), findsOneWidget);
+    expect(find.text('Memory'), findsOneWidget);
+    expect(find.byIcon(LucideIcons.penLine), findsOneWidget);
+
+    // Test Hold -> Drag onto '生物' -> Release
+    final triggerCenter = tester.getCenter(find.byIcon(LucideIcons.brain));
+    final gesture = await tester.startGesture(triggerCenter);
+    await tester.pump(const Duration(milliseconds: 650)); // long press triggers
+    await tester.pumpAndSettle();
+    expect(find.byIcon(LucideIcons.x), findsOneWidget);
+
+    final bioTileCenter = tester.getCenter(find.text('生物'));
+    await gesture.moveTo(bioTileCenter);
+    await tester.pump(const Duration(milliseconds: 100));
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    expect(find.text('剩余清醒时间'), findsOneWidget);
+    expect(find.byIcon(LucideIcons.brain), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();

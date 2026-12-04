@@ -14,24 +14,15 @@ import '../contacts/contacts_screen.dart';
 import '../notes/notes_screen.dart';
 import '../profile/profile_screen.dart';
 import '../wardrobe/wardrobe_screen.dart';
-
-class _NavItem {
-  const _NavItem({
-    required this.label,
-    required this.icon,
-  });
-
-  final String label;
-  final IconData icon;
-}
+import 'brain_glass_menu.dart';
 
 const _navItems = [
-  _NavItem(label: '笔记', icon: LucideIcons.fileText),
-  _NavItem(label: '人脉', icon: LucideIcons.users),
-  _NavItem(label: '衣柜', icon: LucideIcons.shirt),
-  _NavItem(label: '生物', icon: LucideIcons.heartPulse),
-  _NavItem(label: '资产', icon: LucideIcons.wallet),
-  _NavItem(label: '我', icon: LucideIcons.user),
+  BrainNavDestination(label: '笔记', icon: LucideIcons.fileText),
+  BrainNavDestination(label: '人脉', icon: LucideIcons.users),
+  BrainNavDestination(label: '衣柜', icon: LucideIcons.shirt),
+  BrainNavDestination(label: '生物', icon: LucideIcons.heartPulse),
+  BrainNavDestination(label: '资产', icon: LucideIcons.wallet),
+  BrainNavDestination(label: '我', icon: LucideIcons.user),
 ];
 
 class _OpenSearchIntent extends Intent {
@@ -134,125 +125,90 @@ class _AppShellState extends ConsumerState<AppShell> {
                   );
                 }
 
-                // Mobile: Frosted Glass Top Bar + Floating Glass Capsule Nav (zero Material AppBar/NavigationBar)
+                // Mobile: Full-bleed page under translucent frosted top bar
+                // + iOS Glass Brain Hold-and-Slide 3x2 Navigation Overlay.
+                final topSafe = MediaQuery.paddingOf(context).top;
+                const barContentHeight = 50.0;
+                final totalHeaderHeight = topSafe + barContentHeight;
+
                 return Scaffold(
-                  extendBody: true,
-                  extendBodyBehindAppBar: true,
-                  appBar: PreferredSize(
-                    preferredSize: const Size.fromHeight(56),
-                    child: AppleFrostedGlass(
-                      border: Border(bottom: BorderSide(color: p.border, width: 1)),
-                      child: SafeArea(
-                        bottom: false,
+                  body: Stack(
+                    children: [
+                      // Page body with exact Dynamic Island + header clearance
+                      // (leaves full scrollability inside every page, zero clipping)
+                      Positioned.fill(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Row(
-                            children: [
-                              Text(
-                                _navItems[activeTab].label,
-                                style: const TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.45,
-                                ),
-                              ),
-                              const Spacer(),
-                              AppleTapScale(
-                                onTap: () => showGlobalSearchDialog(context),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(8),
-                                  child: Icon(
-                                    LucideIcons.search,
-                                    size: 19,
-                                    color: p.textPrimary,
+                          padding: EdgeInsets.only(top: totalHeaderHeight),
+                          child: body,
+                        ),
+                      ),
+
+                      // Frosted glass top bar
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        height: totalHeaderHeight,
+                        child: AppleFrostedGlass(
+                          border: Border(
+                            bottom: BorderSide(color: p.border, width: 1),
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              top: topSafe,
+                              left: 20,
+                              right: 12,
+                            ),
+                            child: Row(
+                              children: [
+                                Text(
+                                  _navItems[activeTab].label,
+                                  style: const TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.45,
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 4),
-                              AppleTapScale(
-                                onTap: () => showSettingsDialog(context),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(8),
-                                  child: Icon(
-                                    LucideIcons.slidersHorizontal,
-                                    size: 19,
-                                    color: p.textPrimary,
+                                const Spacer(),
+                                AppleTapScale(
+                                  onTap: () => showGlobalSearchDialog(context),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8),
+                                    child: Icon(
+                                      LucideIcons.search,
+                                      size: 19,
+                                      color: p.textPrimary,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 2),
+                                AppleTapScale(
+                                  onTap: () => showSettingsDialog(context),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8),
+                                    child: Icon(
+                                      LucideIcons.slidersHorizontal,
+                                      size: 19,
+                                      color: p.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  body: Padding(
-                    padding: const EdgeInsets.only(top: 56, bottom: 76),
-                    child: body,
-                  ),
-                  bottomNavigationBar: SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: AppleFrostedGlass(
-                        sigma: 24,
-                        borderRadius: 999,
-                        border: Border.all(color: p.borderStrong, width: 1),
-                        shadows: p.cardShadow,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 6),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: List.generate(_navItems.length, (i) {
-                            final item = _navItems[i];
-                            final selected = i == activeTab;
-                            return Expanded(
-                              child: AppleTapScale(
-                                pressedScale: 0.94,
-                                onTap: () => ref
-                                    .read(activeTabProvider.notifier)
-                                    .select(i),
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 160),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 7),
-                                  decoration: BoxDecoration(
-                                    color: selected
-                                        ? p.primaryAction
-                                        : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        item.icon,
-                                        size: 18,
-                                        color: selected
-                                            ? p.onPrimaryAction
-                                            : p.textSecondary,
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        item.label,
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          fontWeight: selected
-                                              ? FontWeight.w600
-                                              : FontWeight.w500,
-                                          color: selected
-                                              ? p.onPrimaryAction
-                                              : p.textSecondary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
+
+                      // iOS Glass Brain Button + 3x2 Hold-Drag-Release Menu
+                      Positioned.fill(
+                        child: BrainGlassNavigationOverlay(
+                          items: _navItems,
+                          activeIndex: activeTab,
+                          onSelect: (i) =>
+                              ref.read(activeTabProvider.notifier).select(i),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 );
               },
@@ -306,7 +262,6 @@ class _MacSidebar extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // High-contrast monochrome squircle brand mark
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 24, 18, 16),
             child: Row(
@@ -321,9 +276,9 @@ class _MacSidebar extends ConsumerWidget {
                     ),
                   ),
                   child: Icon(
-                    LucideIcons.layoutGrid,
+                    LucideIcons.brain,
                     color: p.onPrimaryAction,
-                    size: 15,
+                    size: 16,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -341,8 +296,6 @@ class _MacSidebar extends ConsumerWidget {
               ],
             ),
           ),
-
-          // Spotlight Search Trigger
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: AppleTapScale(
@@ -380,9 +333,7 @@ class _MacSidebar extends ConsumerWidget {
               ),
             ),
           ),
-
           const SizedBox(height: 20),
-
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Text(
@@ -395,7 +346,6 @@ class _MacSidebar extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
-
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -469,8 +419,6 @@ class _MacSidebar extends ConsumerWidget {
               },
             ),
           ),
-
-          // Minimal Footer
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
             child: Container(

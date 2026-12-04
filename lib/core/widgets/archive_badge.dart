@@ -317,11 +317,15 @@ class ArchiveSegmentedTabs<T> extends StatelessWidget {
     required this.items,
     required this.selected,
     required this.onChanged,
+    this.compact = false,
+    this.expand = false,
   });
 
   final List<ArchiveTabItem<T>> items;
   final T selected;
   final ValueChanged<T> onChanged;
+  final bool compact;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -332,7 +336,7 @@ class ArchiveSegmentedTabs<T> extends StatelessWidget {
         p.isDark ? const Color(0xFF2C2C30) : const Color(0xFFFFFFFF);
 
     return Container(
-      padding: const EdgeInsets.all(3.5),
+      padding: EdgeInsets.all(compact ? 3 : 3.5),
       decoration: ShapeDecoration(
         color: trackColor,
         shape: ContinuousRectangleBorder(
@@ -341,16 +345,19 @@ class ArchiveSegmentedTabs<T> extends StatelessWidget {
         ),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
         children: items.map((item) {
           final isSelected = item.value == selected;
-          return AppleTapScale(
+          final tab = AppleTapScale(
             pressedScale: 0.96,
             onTap: () => onChanged(item.value),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 10 : 14,
+                vertical: compact ? 6.5 : 7,
+              ),
               decoration: ShapeDecoration(
                 color: isSelected ? thumbColor : Colors.transparent,
                 shape: ContinuousRectangleBorder(
@@ -372,21 +379,22 @@ class ArchiveSegmentedTabs<T> extends StatelessWidget {
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (item.icon != null) ...[
                     Icon(
                       item.icon,
-                      size: 14.5,
+                      size: compact ? 13.5 : 14.5,
                       color: isSelected ? p.textPrimary : p.textSecondary,
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 5),
                   ],
                   Text(
                     item.label,
                     softWrap: false,
                     overflow: TextOverflow.visible,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: compact ? 12.5 : 13,
                       fontWeight:
                           isSelected ? FontWeight.w600 : FontWeight.w500,
                       letterSpacing: -0.15,
@@ -397,6 +405,7 @@ class ArchiveSegmentedTabs<T> extends StatelessWidget {
               ),
             ),
           );
+          return expand ? Expanded(child: tab) : tab;
         }).toList(),
       ),
     );

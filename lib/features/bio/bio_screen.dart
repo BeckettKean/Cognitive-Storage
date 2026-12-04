@@ -58,8 +58,15 @@ class _BioScreenState extends ConsumerState<BioScreen> {
       now: _now,
     );
 
+    final isDesktop = MediaQuery.sizeOf(context).width >= 860;
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(28, 24, 28, 52),
+      padding: EdgeInsets.fromLTRB(
+        isDesktop ? 28 : 20,
+        isDesktop ? 24 : 14,
+        isDesktop ? 28 : 20,
+        isDesktop ? 52 : 110,
+      ),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1000),
@@ -73,7 +80,8 @@ class _BioScreenState extends ConsumerState<BioScreen> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 alignment: WrapAlignment.spaceBetween,
                 children: [
-                  Text('生物', style: Theme.of(context).textTheme.displaySmall),
+                  if (isDesktop)
+                    Text('生物', style: Theme.of(context).textTheme.displaySmall),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,

@@ -83,107 +83,130 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
         return LayoutBuilder(
           builder: (context, constraints) {
             final isSplit = constraints.maxWidth >= 860;
-            final galleryPane = Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 22, 18, 12),
-                  child: Row(
-                    children: [
-                      Text('衣柜',
-                          style: Theme.of(context).textTheme.displaySmall),
-                      if (totalValuation > 0) ...[
-                        const SizedBox(width: 12),
-                        ArchiveCodeTag(
-                          code: '估值 ¥${totalValuation.toStringAsFixed(0)}',
-                          accent: true,
+            final hPad = isSplit ? 18.0 : 20.0;
+
+            final galleryPane = CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      hPad,
+                      isSplit ? 22 : 14,
+                      hPad,
+                      12,
+                    ),
+                    child: Row(
+                      children: [
+                        if (isSplit) ...[
+                          Text('衣柜',
+                              style: Theme.of(context).textTheme.displaySmall),
+                          const SizedBox(width: 12),
+                        ],
+                        if (totalValuation > 0)
+                          ArchiveCodeTag(
+                            code: '估值 ¥${totalValuation.toStringAsFixed(0)}',
+                            accent: true,
+                          ),
+                        const Spacer(),
+                        FilledButton.icon(
+                          onPressed: () => _addItem(!isSplit),
+                          icon: const Icon(LucideIcons.plus, size: 16),
+                          label: const Text('录入单品'),
                         ),
                       ],
-                      const Spacer(),
-                      FilledButton.icon(
-                        onPressed: () => _addItem(!isSplit),
-                        icon: const Icon(LucideIcons.plus, size: 17),
-                        label: const Text('录入单品'),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  child: TextField(
-                    onChanged: (v) => setState(() => _search = v),
-                    decoration: const InputDecoration(
-                      hintText: '搜索衣物名称、面料或描述',
-                      prefixIcon: Icon(LucideIcons.search, size: 18),
-                      isDense: true,
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 34,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    children: [
-                      for (final cat in ['全部', ...wardrobeCategories])
-                        Padding(
-                          padding: const EdgeInsets.only(right: 7),
-                          child: AppleFilterPill(
-                            label: cat,
-                            selected: _selectedCategory == cat,
-                            onTap: () =>
-                                setState(() => _selectedCategory = cat),
-                          ),
-                        ),
-                    ],
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: hPad),
+                    child: TextField(
+                      onChanged: (v) => setState(() => _search = v),
+                      decoration: const InputDecoration(
+                        hintText: '搜索衣物名称、面料或描述',
+                        prefixIcon: Icon(LucideIcons.search, size: 17),
+                        isDense: true,
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Expanded(
-                  child: filtered.isEmpty
-                      ? ArchiveEmptyState(
-                          icon: LucideIcons.shirt,
-                          title: '衣柜为空',
-                          subtitle: '录入衣物照片、初次穿着日期与价格走势。',
-                          actionLabel: '录入单品',
-                          onAction: () => _addItem(!isSplit),
-                        )
-                      : GridView.builder(
-                          padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
-                          gridDelegate:
-                              SliverGridDelegateWithMaxCrossAxisExtent(
-                            maxCrossAxisExtent: isSplit ? 245 : 220,
-                            mainAxisSpacing: 14,
-                            crossAxisSpacing: 14,
-                            childAspectRatio: 0.78,
+                const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 34,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.symmetric(horizontal: hPad),
+                      children: [
+                        for (final cat in ['全部', ...wardrobeCategories])
+                          Padding(
+                            padding: const EdgeInsets.only(right: 7),
+                            child: AppleFilterPill(
+                              label: cat,
+                              selected: _selectedCategory == cat,
+                              onTap: () =>
+                                  setState(() => _selectedCategory = cat),
+                            ),
                           ),
-                          itemCount: filtered.length,
-                          itemBuilder: (context, index) {
-                            final item = filtered[index];
-                            final history = priceByItem[item.id] ?? const [];
-                            final selected = item.id == activeItem?.id;
-                            return _WardrobeCard(
-                              item: item,
-                              priceHistory: history,
-                              selected: selected && isSplit,
-                              onTap: () {
-                                ref
-                                    .read(selectedWardrobeIdProvider.notifier)
-                                    .select(item.id);
-                                if (!isSplit) {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          _WardrobeDetailScaffold(itemId: item.id),
-                                    ),
-                                  );
-                                }
-                              },
-                            );
-                          },
-                        ),
+                      ],
+                    ),
+                  ),
                 ),
+                const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                if (filtered.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: ArchiveEmptyState(
+                      icon: LucideIcons.shirt,
+                      title: '衣柜为空',
+                      subtitle: '录入衣物照片、初次穿着日期与价格走势。',
+                      actionLabel: '录入单品',
+                      onAction: () => _addItem(!isSplit),
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                      hPad,
+                      2,
+                      hPad,
+                      isSplit ? 28 : 110,
+                    ),
+                    sliver: SliverGrid(
+                      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: isSplit ? 245 : 220,
+                        mainAxisSpacing: 14,
+                        crossAxisSpacing: 14,
+                        childAspectRatio: 0.78,
+                      ),
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          final item = filtered[index];
+                          final history = priceByItem[item.id] ?? const [];
+                          final selected = item.id == activeItem?.id;
+                          return _WardrobeCard(
+                            item: item,
+                            priceHistory: history,
+                            selected: selected && isSplit,
+                            onTap: () {
+                              ref
+                                  .read(selectedWardrobeIdProvider.notifier)
+                                  .select(item.id);
+                              if (!isSplit) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        _WardrobeDetailScaffold(itemId: item.id),
+                                  ),
+                                );
+                              }
+                            },
+                          );
+                        },
+                        childCount: filtered.length,
+                      ),
+                    ),
+                  ),
               ],
             );
 

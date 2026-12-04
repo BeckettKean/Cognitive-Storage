@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/database/app_database.dart';
 import '../../core/database/database_providers.dart';
@@ -23,19 +23,25 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
   int? _categoryFilterId;
   String _search = '';
 
-  @override
-  Widget build(BuildContext context) {
-    final subTab = ref.watch(assetsSubTabProvider);
-    final categories =
-        ref.watch(assetCategoriesStreamProvider).value ?? const [];
-    final allAssets = ref.watch(assetsStreamProvider).value ?? const [];
-    final books = ref.watch(booksStreamProvider).value ?? const [];
-
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 22, 24, 14),
-          child: Wrap(
+  Widget _buildHeader(
+    BuildContext context, {
+    required bool isDesktop,
+    required int subTab,
+    required List<AssetCategory> categories,
+    required int assetsCount,
+    required int booksCount,
+  }) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        isDesktop ? 24 : 20,
+        isDesktop ? 22 : 14,
+        isDesktop ? 24 : 20,
+        14,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
             spacing: 12,
             runSpacing: 10,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -44,17 +50,20 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('资产', style: Theme.of(context).textTheme.displaySmall),
-                  const SizedBox(width: 18),
+                  if (isDesktop) ...[
+                    Text('资产', style: Theme.of(context).textTheme.displaySmall),
+                    const SizedBox(width: 18),
+                  ],
                   ArchiveSegmentedTabs<int>(
+                    compact: !isDesktop,
                     items: [
                       ArchiveTabItem(
                         value: 0,
-                        label: '资产台账 (${allAssets.length})',
+                        label: '资产台账 ($assetsCount)',
                       ),
                       ArchiveTabItem(
                         value: 1,
-                        label: '藏书与笔记 (${books.length})',
+                        label: '藏书与笔记 ($booksCount)',
                       ),
                     ],
                     selected: subTab,
@@ -84,28 +93,73 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                           ref.read(selectedAssetIdProvider.notifier).select(id);
                         }
                       },
-                      icon: const Icon(LucideIcons.plus, size: 17),
+                      icon: const Icon(LucideIcons.plus, size: 16),
                       label: const Text('录入资产'),
                     ),
                   ],
                 ),
             ],
           ),
-        ),
-        Expanded(
-          child: subTab == 1
-              ? const BooksLibraryView()
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final subTab = ref.watch(assetsSubTabProvider);
+    final categories =
+        ref.watch(assetCategoriesStreamProvider).value ?? const [];
+    final allAssets = ref.watch(assetsStreamProvider).value ?? const [];
+    final books = ref.watch(booksStreamProvider).value ?? const [];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isDesktop = constraints.maxWidth >= 860;
+        final header = _buildHeader(
+          context,
+          isDesktop: isDesktop,
+          subTab: subTab,
+          categories: categories,
+          assetsCount: allAssets.length,
+          booksCount: books.length,
+        );
+
+        // On mobile, pass header into the CustomScrollView so the ENTIRE page scrolls smoothly!
+        if (!isDesktop) {
+          return subTab == 1
+              ? BooksLibraryView(mobileHeader: header)
               : _AssetsLedgerView(
                   categories: categories,
                   assets: allAssets,
                   categoryFilterId: _categoryFilterId,
                   search: _search,
+                  mobileHeader: header,
                   onCategoryFilterChanged: (id) =>
                       setState(() => _categoryFilterId = id),
                   onSearchChanged: (s) => setState(() => _search = s),
-                ),
-        ),
-      ],
+                );
+        }
+
+        return Column(
+          children: [
+            header,
+            Expanded(
+              child: subTab == 1
+                  ? const BooksLibraryView()
+                  : _AssetsLedgerView(
+                      categories: categories,
+                      assets: allAssets,
+                      categoryFilterId: _categoryFilterId,
+                      search: _search,
+                      onCategoryFilterChanged: (id) =>
+                          setState(() => _categoryFilterId = id),
+                      onSearchChanged: (s) => setState(() => _search = s),
+                    ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -118,6 +172,7 @@ class _AssetsLedgerView extends ConsumerWidget {
     required this.search,
     required this.onCategoryFilterChanged,
     required this.onSearchChanged,
+    this.mobileHeader,
   });
 
   final List<AssetCategory> categories;
@@ -126,6 +181,7 @@ class _AssetsLedgerView extends ConsumerWidget {
   final String search;
   final ValueChanged<int?> onCategoryFilterChanged;
   final ValueChanged<String> onSearchChanged;
+  final Widget? mobileHeader;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -165,144 +221,162 @@ class _AssetsLedgerView extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isSplit = constraints.maxWidth >= 860;
+        final hPad = isSplit ? 18.0 : 20.0;
 
-        final galleryPane = Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 2, 18, 12),
-              child: AppleBentoCard(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                borderRadius: 16,
-                child: Wrap(
-                  spacing: 24,
-                  runSpacing: 10,
+        // Unified CustomScrollView so header, valuation, search, filter pills, and grid all scroll together!
+        final galleryPane = CustomScrollView(
+          slivers: [
+            if (mobileHeader != null) SliverToBoxAdapter(child: mobileHeader!),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(hPad, 2, hPad, 12),
+                child: AppleBentoCard(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                  borderRadius: 16,
+                  child: Wrap(
+                    spacing: 24,
+                    runSpacing: 10,
+                    children: [
+                      _ValuationBadge(
+                        label: '总购买价',
+                        value: '¥${totalPurchase.toStringAsFixed(0)}',
+                      ),
+                      _ValuationBadge(
+                        label: '二手总估价',
+                        value: '¥${totalResale.toStringAsFixed(0)}',
+                        highlight: p.accentGold,
+                      ),
+                      _ValuationBadge(
+                        label: '综合保值率',
+                        value: '${retentionPct.toStringAsFixed(1)}%',
+                        highlight:
+                            retentionPct >= 65 ? p.toneAlly : p.toneCaution,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: hPad),
+                child: TextField(
+                  onChanged: onSearchChanged,
+                  decoration: const InputDecoration(
+                    hintText: '搜索资产名称、类型或说明',
+                    prefixIcon: Icon(LucideIcons.search, size: 17),
+                    isDense: true,
+                  ),
+                ),
+              ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 34,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: EdgeInsets.symmetric(horizontal: hPad),
                   children: [
-                    _ValuationBadge(
-                      label: '总购买价',
-                      value: '¥${totalPurchase.toStringAsFixed(0)}',
+                    Padding(
+                      padding: const EdgeInsets.only(right: 7),
+                      child: AppleFilterPill(
+                        label: '全部',
+                        selected: categoryFilterId == null,
+                        onTap: () => onCategoryFilterChanged(null),
+                      ),
                     ),
-                    _ValuationBadge(
-                      label: '二手总估价',
-                      value: '¥${totalResale.toStringAsFixed(0)}',
-                      highlight: p.accentGold,
-                    ),
-                    _ValuationBadge(
-                      label: '综合保值率',
-                      value: '${retentionPct.toStringAsFixed(1)}%',
-                      highlight:
-                          retentionPct >= 65 ? p.toneAlly : p.toneCaution,
+                    ...categories.map(
+                      (c) => Padding(
+                        padding: const EdgeInsets.only(right: 7),
+                        child: AppleFilterPill(
+                          label: c.name,
+                          selected: categoryFilterId == c.id,
+                          onTap: () => onCategoryFilterChanged(
+                            categoryFilterId == c.id ? null : c.id,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: TextField(
-                onChanged: onSearchChanged,
-                decoration: const InputDecoration(
-                  hintText: '搜索资产名称、类型或说明',
-                  prefixIcon: Icon(LucideIcons.search, size: 18),
-                  isDense: true,
+            const SliverToBoxAdapter(child: SizedBox(height: 14)),
+            if (filtered.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: ArchiveEmptyState(
+                  icon: LucideIcons.package,
+                  title: '暂无资产记录',
+                  subtitle: '自定义资产类型，记录购入价、二手估价与图片。',
+                  actionLabel: '录入资产',
+                  onAction: () => showAssetEditorDialog(
+                    context,
+                    ref,
+                    categories: categories,
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 34,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 7),
-                    child: AppleFilterPill(
-                      label: '全部',
-                      selected: categoryFilterId == null,
-                      onTap: () => onCategoryFilterChanged(null),
-                    ),
+              )
+            else
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  hPad,
+                  2,
+                  hPad,
+                  isSplit ? 28 : 110,
+                ),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: isSplit ? 245 : 225,
+                    mainAxisSpacing: 14,
+                    crossAxisSpacing: 14,
+                    childAspectRatio: 0.78,
                   ),
-                  ...categories.map(
-                    (c) => Padding(
-                      padding: const EdgeInsets.only(right: 7),
-                      child: AppleFilterPill(
-                        label: c.name,
-                        selected: categoryFilterId == c.id,
-                        onTap: () => onCategoryFilterChanged(
-                          categoryFilterId == c.id ? null : c.id,
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final asset = filtered[index];
+                      final catName =
+                          catMap[asset.categoryId]?.name ?? '未分类';
+                      final selected = asset.id == activeAsset?.id;
+                      final ratio = asset.purchasePrice > 0
+                          ? (asset.resaleValue / asset.purchasePrice * 100)
+                          : 0.0;
+                      final cardShape = ContinuousRectangleBorder(
+                        borderRadius: BorderRadius.circular(38),
+                        side: BorderSide(
+                          color: selected && isSplit
+                              ? p.primaryAction
+                              : p.border,
+                          width: selected && isSplit ? 1.5 : 1,
                         ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: filtered.isEmpty
-                  ? ArchiveEmptyState(
-                      icon: LucideIcons.package,
-                      title: '暂无资产记录',
-                      subtitle: '自定义资产类型，记录购入价、二手估价与图片。',
-                      actionLabel: '录入资产',
-                      onAction: () => showAssetEditorDialog(
-                        context,
-                        ref,
-                        categories: categories,
-                      ),
-                    )
-                  : GridView.builder(
-                      padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
-                      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: isSplit ? 245 : 225,
-                        mainAxisSpacing: 14,
-                        crossAxisSpacing: 14,
-                        childAspectRatio: 0.78,
-                      ),
-                      itemCount: filtered.length,
-                      itemBuilder: (context, index) {
-                        final asset = filtered[index];
-                        final catName =
-                            catMap[asset.categoryId]?.name ?? '未分类';
-                        final selected = asset.id == activeAsset?.id;
-                        final ratio = asset.purchasePrice > 0
-                            ? (asset.resaleValue / asset.purchasePrice * 100)
-                            : 0.0;
-                        final cardShape = ContinuousRectangleBorder(
-                          borderRadius: BorderRadius.circular(38),
-                          side: BorderSide(
-                            color: selected && isSplit
-                                ? p.primaryAction
-                                : p.border,
-                            width: selected && isSplit ? 1.5 : 1,
+                      );
+                      return AppleTapScale(
+                        pressedScale: 0.97,
+                        onTap: () {
+                          ref
+                              .read(selectedAssetIdProvider.notifier)
+                              .select(asset.id);
+                          if (!isSplit) {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    _AssetDetailScaffold(assetId: asset.id),
+                              ),
+                            );
+                          }
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          decoration: ShapeDecoration(
+                            color: p.surface,
+                            shape: cardShape,
+                            shadows: p.cardShadow,
                           ),
-                        );
-                        return AppleTapScale(
-                          pressedScale: 0.97,
-                          onTap: () {
-                            ref
-                                .read(selectedAssetIdProvider.notifier)
-                                .select(asset.id);
-                            if (!isSplit) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      _AssetDetailScaffold(assetId: asset.id),
-                                ),
-                              );
-                            }
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 160),
-                            decoration: ShapeDecoration(
-                              color: p.surface,
-                              shape: cardShape,
-                              shadows: p.cardShadow,
-                            ),
-                            child: ClipPath(
-                              clipper: ShapeBorderClipper(shape: cardShape),
-                              child: Column(
+                          child: ClipPath(
+                            clipper: ShapeBorderClipper(shape: cardShape),
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(
@@ -312,8 +386,7 @@ class _AssetsLedgerView extends ConsumerWidget {
                                       StoredPhotoBox(
                                         photoData: asset.imageData,
                                         borderRadius: 0,
-                                        fallbackIcon:
-                                            LucideIcons.laptop,
+                                        fallbackIcon: LucideIcons.laptop,
                                         fallbackLabel: catName,
                                       ),
                                       Positioned(
@@ -394,12 +467,14 @@ class _AssetsLedgerView extends ConsumerWidget {
                                 ),
                               ],
                             ),
-                            ),
                           ),
-                        );
-                      },
-                    ),
-            ),
+                        ),
+                      );
+                    },
+                    childCount: filtered.length,
+                  ),
+                ),
+              ),
           ],
         );
 
@@ -412,7 +487,7 @@ class _AssetsLedgerView extends ConsumerWidget {
               child: Container(
                 decoration: BoxDecoration(
                   border: Border(
-                    right: BorderSide(color: p.border, width: 0.7),
+                    right: BorderSide(color: p.border, width: 1),
                   ),
                 ),
                 child: galleryPane,
@@ -538,17 +613,17 @@ class _AssetDetailPanel extends ConsumerWidget {
         : 0.0;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(28, 6, 28, 48),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 48),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: AppleBentoCard(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  height: 224,
+                  height: 220,
                   width: double.infinity,
                   child: StoredPhotoBox(
                     photoData: asset.imageData,
@@ -588,6 +663,7 @@ class _AssetDetailPanel extends ConsumerWidget {
                               FilledButton(
                                 style: FilledButton.styleFrom(
                                   backgroundColor: p.toneConflict,
+                                  foregroundColor: Colors.white,
                                 ),
                                 onPressed: () => Navigator.pop(ctx, true),
                                 child: const Text('删除'),

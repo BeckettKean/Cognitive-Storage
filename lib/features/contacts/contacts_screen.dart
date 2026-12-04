@@ -71,59 +71,87 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
               );
         }
 
-        return Column(
-          children: [
-            // Clean Apple header bar
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 22, 24, 14),
-              child: Wrap(
-                spacing: 12,
-                runSpacing: 10,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                alignment: WrapAlignment.spaceBetween,
+        final isDesktop = MediaQuery.sizeOf(context).width >= 860;
+        final headerBar = Padding(
+          padding: EdgeInsets.fromLTRB(
+            isDesktop ? 24 : 20,
+            isDesktop ? 22 : 14,
+            isDesktop ? 24 : 20,
+            14,
+          ),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('人脉',
-                          style: Theme.of(context).textTheme.displaySmall),
-                      const SizedBox(width: 18),
-                      ArchiveSegmentedTabs<bool>(
-                        items: const [
-                          ArchiveTabItem(value: false, label: '档案'),
-                          ArchiveTabItem(value: true, label: '关系图谱'),
-                        ],
-                        selected: _graphMode,
-                        onChanged: (v) => setState(() => _graphMode = v),
-                      ),
+                  if (isDesktop) ...[
+                    Text('人脉', style: Theme.of(context).textTheme.displaySmall),
+                    const SizedBox(width: 18),
+                  ],
+                  ArchiveSegmentedTabs<bool>(
+                    compact: !isDesktop,
+                    items: const [
+                      ArchiveTabItem(value: false, label: '档案'),
+                      ArchiveTabItem(value: true, label: '关系图谱'),
                     ],
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (allPeople.length >= 2)
-                        OutlinedButton.icon(
-                          onPressed: () => showRelationEditorDialog(
-                            context,
-                            ref,
-                            allPeople: allPeople,
-                            initialSourcePersonId: activePerson?.id,
-                          ),
-                          icon: const Icon(LucideIcons.link, size: 16),
-                          label: const Text('建立关系'),
-                        ),
-                      const SizedBox(width: 8),
-                      FilledButton.icon(
-                        onPressed: () => _addPerson(false),
-                        icon: const Icon(LucideIcons.plus, size: 17),
-                        label: const Text('新增人脉'),
-                      ),
-                    ],
+                    selected: _graphMode,
+                    onChanged: (v) => setState(() => _graphMode = v),
                   ),
                 ],
               ),
-            ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (allPeople.length >= 2)
+                    OutlinedButton.icon(
+                      onPressed: () => showRelationEditorDialog(
+                        context,
+                        ref,
+                        allPeople: allPeople,
+                        initialSourcePersonId: activePerson?.id,
+                      ),
+                      icon: const Icon(LucideIcons.link, size: 15),
+                      label: const Text('建立关系'),
+                    ),
+                  const SizedBox(width: 8),
+                  FilledButton.icon(
+                    onPressed: () => _addPerson(!isDesktop),
+                    icon: const Icon(LucideIcons.plus, size: 16),
+                    label: const Text('新增人脉'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
 
+        if (!_graphMode && !isDesktop) {
+          return _PeopleListPane(
+            people: filtered,
+            selectedId: activePerson?.id,
+            toneFilter: _toneFilter,
+            mobileHeader: headerBar,
+            onToneChanged: (t) => setState(() => _toneFilter = t),
+            onSearchChanged: (s) => setState(() => _search = s),
+            onAddPerson: () => _addPerson(true),
+            onSelectPerson: (person) {
+              ref.read(selectedPersonIdProvider.notifier).select(person.id);
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => _PersonDetailScaffold(personId: person.id),
+                ),
+              );
+            },
+          );
+        }
+
+        return Column(
+          children: [
+            headerBar,
             Expanded(
               child: _graphMode
                   ? (allPeople.isEmpty
@@ -235,6 +263,7 @@ class _PeopleListPane extends StatelessWidget {
     required this.onSearchChanged,
     required this.onAddPerson,
     required this.onSelectPerson,
+    this.mobileHeader,
   });
 
   final List<PeopleData> people;
@@ -244,146 +273,163 @@ class _PeopleListPane extends StatelessWidget {
   final ValueChanged<String> onSearchChanged;
   final VoidCallback onAddPerson;
   final ValueChanged<PeopleData> onSelectPerson;
+  final Widget? mobileHeader;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 860;
+    final hPad = isDesktop ? 16.0 : 20.0;
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-          child: TextField(
-            onChanged: onSearchChanged,
-            decoration: const InputDecoration(
-              hintText: '搜索姓名、外貌或利益关系',
-              prefixIcon: Icon(LucideIcons.search, size: 18),
-              isDense: true,
+    return CustomScrollView(
+      slivers: [
+        if (mobileHeader != null) SliverToBoxAdapter(child: mobileHeader!),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 10),
+            child: TextField(
+              onChanged: onSearchChanged,
+              decoration: const InputDecoration(
+                hintText: '搜索姓名、外貌或利益关系',
+                prefixIcon: Icon(LucideIcons.search, size: 17),
+                isDense: true,
+              ),
             ),
           ),
         ),
-        SizedBox(
-          height: 34,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(right: 7),
-                child: AppleFilterPill(
-                  label: '全部',
-                  selected: toneFilter == null,
-                  onTap: () => onToneChanged(null),
-                ),
-              ),
-              ...InterestTone.values.map(
-                (t) => Padding(
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: 34,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: hPad),
+              children: [
+                Padding(
                   padding: const EdgeInsets.only(right: 7),
                   child: AppleFilterPill(
-                    label: t.label.split(' · ').first,
-                    selected: toneFilter == t,
-                    onTap: () => onToneChanged(toneFilter == t ? null : t),
+                    label: '全部',
+                    selected: toneFilter == null,
+                    onTap: () => onToneChanged(null),
                   ),
                 ),
-              ),
-            ],
+                ...InterestTone.values.map(
+                  (t) => Padding(
+                    padding: const EdgeInsets.only(right: 7),
+                    child: AppleFilterPill(
+                      label: t.label.split(' · ').first,
+                      selected: toneFilter == t,
+                      onTap: () => onToneChanged(toneFilter == t ? null : t),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: 12),
-        Expanded(
-          child: people.isEmpty
-              ? ArchiveEmptyState(
-                  icon: LucideIcons.users,
-                  title: '暂无匹配人脉',
-                  subtitle: '点击右上角「新增人脉」建立档案。',
-                  actionLabel: '新增人脉',
-                  onAction: onAddPerson,
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(14, 2, 14, 24),
-                  itemCount: people.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final person = people[index];
-                    final selected = person.id == selectedId;
-                    final tone =
-                        InterestTone.fromCode(person.interestWithMeType);
-                    return AppleTapScale(
-                      pressedScale: 0.98,
-                      onTap: () => onSelectPerson(person),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 140),
-                        padding: const EdgeInsets.all(14),
-                        decoration: ShapeDecoration(
-                          color: selected
-                              ? p.surface
-                              : p.surfaceElevated.withValues(alpha: 0.65),
-                          shape: ContinuousRectangleBorder(
-                            borderRadius: BorderRadius.circular(32),
-                            side: BorderSide(
-                              color: selected ? p.primaryAction : p.border,
-                              width: selected ? 1.3 : 1,
-                            ),
-                          ),
-                          shadows: selected ? p.cardShadow : null,
+        const SliverToBoxAdapter(child: SizedBox(height: 12)),
+        if (people.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: ArchiveEmptyState(
+              icon: LucideIcons.users,
+              title: '暂无匹配人脉',
+              subtitle: '点击右上角「新增人脉」建立档案。',
+              actionLabel: '新增人脉',
+              onAction: onAddPerson,
+            ),
+          )
+        else
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              hPad,
+              2,
+              hPad,
+              isDesktop ? 24 : 110,
+            ),
+            sliver: SliverList.separated(
+              itemCount: people.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final person = people[index];
+                final selected = person.id == selectedId;
+                final tone = InterestTone.fromCode(person.interestWithMeType);
+                return AppleTapScale(
+                  pressedScale: 0.98,
+                  onTap: () => onSelectPerson(person),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 140),
+                    padding: const EdgeInsets.all(14),
+                    decoration: ShapeDecoration(
+                      color: selected
+                          ? p.surface
+                          : p.surfaceElevated.withValues(alpha: 0.65),
+                      shape: ContinuousRectangleBorder(
+                        borderRadius: BorderRadius.circular(32),
+                        side: BorderSide(
+                          color: selected ? p.primaryAction : p.border,
+                          width: selected ? 1.3 : 1,
                         ),
-                        child: Row(
-                          children: [
-                            StoredPhotoAvatar(
-                              name: person.name,
-                              photoData: person.photoData,
-                              size: 44,
-                              borderColor: p.colorForTone(tone).withValues(alpha: 0.6),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                      ),
+                      shadows: selected ? p.cardShadow : null,
+                    ),
+                    child: Row(
+                      children: [
+                        StoredPhotoAvatar(
+                          name: person.name,
+                          photoData: person.photoData,
+                          size: 44,
+                          borderColor:
+                              p.colorForTone(tone).withValues(alpha: 0.6),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
                                 children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          person.name,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w600,
-                                            letterSpacing: -0.2,
-                                          ),
-                                        ),
+                                  Expanded(
+                                    child: Text(
+                                      person.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: -0.2,
                                       ),
-                                      InterestTonePill(
-                                        tone: tone,
-                                        compact: true,
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    person.interestWithMe.isNotEmpty
-                                        ? person.interestWithMe
-                                        : (person.frequentClothing.isNotEmpty
-                                            ? person.frequentClothing
-                                            : '暂无补充说明'),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      color: p.textSecondary,
                                     ),
+                                  ),
+                                  InterestTonePill(
+                                    tone: tone,
+                                    compact: true,
                                   ),
                                 ],
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 4),
+                              Text(
+                                person.interestWithMe.isNotEmpty
+                                    ? person.interestWithMe
+                                    : (person.frequentClothing.isNotEmpty
+                                        ? person.frequentClothing
+                                        : '暂无补充说明'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: p.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
       ],
     );
   }

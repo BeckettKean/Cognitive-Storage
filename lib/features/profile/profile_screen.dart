@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/database/app_database.dart';
 import '../../core/database/database_providers.dart';
@@ -29,21 +29,45 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final stages = ref.watch(lifeStagesStreamProvider).value ?? const [];
     final memories = ref.watch(memoriesStreamProvider).value ?? const [];
     final stageMap = {for (final s in stages) s.id: s};
+    final isDesktop = MediaQuery.sizeOf(context).width >= 860;
+
+    final String actionTooltip = switch (_sectionIndex) {
+      0 => '新增 Feature',
+      1 => '新增人生阶段',
+      _ => '写回忆',
+    };
+
+    void handleAddAction() {
+      if (_sectionIndex == 0) {
+        showFeatureEditorDialog(context, ref);
+      } else if (_sectionIndex == 1) {
+        showStageEditorDialog(context, ref);
+      } else {
+        showMemoryEditorDialog(context, ref, stages: stages);
+      }
+    }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(28, 24, 28, 52),
+      padding: EdgeInsets.fromLTRB(
+        isDesktop ? 28 : 20,
+        isDesktop ? 24 : 16,
+        isDesktop ? 28 : 20,
+        isDesktop ? 52 : 110,
+      ),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 940),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('我', style: Theme.of(context).textTheme.displaySmall),
-              const SizedBox(height: 18),
+              if (isDesktop) ...[
+                Text('我', style: Theme.of(context).textTheme.displaySmall),
+                const SizedBox(height: 18),
+              ],
 
               // Apple ID Style Identity Hero Card
               AppleBentoCard(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.all(isDesktop ? 24 : 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -53,10 +77,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         StoredPhotoAvatar(
                           name: profile?.name ?? '我',
                           photoData: profile?.avatarData,
-                          size: 74,
+                          size: isDesktop ? 74 : 62,
                           borderColor: p.accentGold.withValues(alpha: 0.4),
                         ),
-                        const SizedBox(width: 20),
+                        const SizedBox(width: 16),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,16 +105,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   ),
                                 ],
                               ),
-                              if ((profile?.bio ?? '').isNotEmpty) ...[
-                                const SizedBox(height: 8),
-                                Text(
-                                  profile!.bio,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
-                                      ?.copyWith(color: p.textSecondary),
-                                ),
-                              ],
                             ],
                           ),
                         ),
@@ -100,26 +114,38 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ref,
                             existing: profile,
                           ),
-                          child: const Text('编辑信息'),
+                          child: const Text('编辑'),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
+                    if ((profile?.bio ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        profile!.bio,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(color: p.textSecondary),
+                      ),
+                    ],
+                    const SizedBox(height: 18),
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 14),
+                          horizontal: 16, vertical: 13),
                       decoration: BoxDecoration(
                         color: p.surfaceElevated,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Wrap(
-                        spacing: 32,
-                        runSpacing: 10,
+                        spacing: 24,
+                        runSpacing: 8,
                         children: [
-                          _MetricSummary(label: '个人 Feature', count: features.length),
+                          _MetricSummary(
+                              label: '个人 Feature', count: features.length),
                           _MetricSummary(label: '人生阶段', count: stages.length),
-                          _MetricSummary(label: 'Memory 回忆', count: memories.length),
+                          _MetricSummary(
+                              label: 'Memory 回忆', count: memories.length),
                         ],
                       ),
                     ),
@@ -127,56 +153,53 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
+              // 4-control row: Feature | 阶段时间线 | Memory + Pen Icon Button (all 100% visible)
               Row(
                 children: [
                   Expanded(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: ArchiveSegmentedTabs<int>(
-                        items: [
-                          ArchiveTabItem(
-                            value: 0,
-                            label: 'Feature (${features.length})',
-                          ),
-                          ArchiveTabItem(
-                            value: 1,
-                            label: '阶段时间线 (${stages.length})',
-                          ),
-                          ArchiveTabItem(
-                            value: 2,
-                            label: 'Memory (${memories.length})',
-                          ),
-                        ],
-                        selected: _sectionIndex,
-                        onChanged: (v) => setState(() => _sectionIndex = v),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: ArchiveSegmentedTabs<int>(
+                          compact: !isDesktop,
+                          items: const [
+                            ArchiveTabItem(value: 0, label: 'Feature'),
+                            ArchiveTabItem(value: 1, label: '阶段时间线'),
+                            ArchiveTabItem(value: 2, label: 'Memory'),
+                          ],
+                          selected: _sectionIndex,
+                          onChanged: (v) => setState(() => _sectionIndex = v),
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  if (_sectionIndex == 0)
-                    FilledButton.icon(
-                      onPressed: () => showFeatureEditorDialog(context, ref),
-                      icon: const Icon(LucideIcons.plus, size: 17),
-                      label: const Text('新增 Feature'),
-                    )
-                  else if (_sectionIndex == 1)
-                    FilledButton.icon(
-                      onPressed: () => showStageEditorDialog(context, ref),
-                      icon: const Icon(LucideIcons.plus, size: 17),
-                      label: const Text('新增阶段'),
-                    )
-                  else
-                    FilledButton.icon(
-                      onPressed: () => showMemoryEditorDialog(
-                        context,
-                        ref,
-                        stages: stages,
+                  const SizedBox(width: 10),
+                  Tooltip(
+                    message: actionTooltip,
+                    child: AppleTapScale(
+                      pressedScale: 0.92,
+                      onTap: handleAddAction,
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: ShapeDecoration(
+                          color: p.primaryAction,
+                          shape: ContinuousRectangleBorder(
+                            borderRadius: BorderRadius.circular(22),
+                          ),
+                        ),
+                        child: Icon(
+                          LucideIcons.penLine,
+                          size: 17,
+                          color: p.onPrimaryAction,
+                        ),
                       ),
-                      icon: const Icon(LucideIcons.pencil, size: 16),
-                      label: const Text('写回忆'),
                     ),
+                  ),
                 ],
               ),
 
@@ -253,13 +276,13 @@ class _MetricSummary extends StatelessWidget {
         Text(
           '$count',
           style: context.monoStyle.copyWith(
-            fontSize: 20,
+            fontSize: 19,
             fontWeight: FontWeight.w700,
             color: p.textPrimary,
           ),
         ),
-        const SizedBox(width: 7),
-        Text(label, style: TextStyle(fontSize: 13, color: p.textSecondary)),
+        const SizedBox(width: 6),
+        Text(label, style: TextStyle(fontSize: 12.5, color: p.textSecondary)),
       ],
     );
   }
@@ -521,7 +544,8 @@ class _MemoriesSection extends StatelessWidget {
         final stage = m.stageId != null ? stageMap[m.stageId] : null;
         return Padding(
           padding: const EdgeInsets.only(bottom: 14),
-          child: GestureDetector(
+          child: AppleTapScale(
+            pressedScale: 0.98,
             onTap: () => onRead(m),
             child: AppleBentoCard(
               padding: const EdgeInsets.all(20),

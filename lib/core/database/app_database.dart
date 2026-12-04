@@ -1,0 +1,1398 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+part 'app_database.g.dart';
+
+/// 1. Notes Table
+class Notes extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text().withDefault(const Constant(''))();
+  TextColumn get content => text().withDefault(const Constant(''))();
+  TextColumn get category => text().withDefault(const Constant('观察'))();
+  TextColumn get tagsJson => text().withDefault(const Constant('[]'))();
+  BoolColumn get isPinned => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 2. Contacts / People Table
+class People extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get alias => text().withDefault(const Constant(''))();
+  TextColumn get photoData => text().nullable()();
+  TextColumn get appearanceDesc => text().withDefault(const Constant(''))();
+  TextColumn get frequentClothing => text().withDefault(const Constant(''))();
+  TextColumn get interestWithMe => text().withDefault(const Constant(''))();
+
+  /// ally | mutual | neutral | caution | conflict
+  TextColumn get interestWithMeType =>
+      text().withDefault(const Constant('neutral'))();
+  TextColumn get notes => text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 2b. Person Events & Sub-Events (Self-Referencing Hierarchy)
+class PersonEvents extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get personId =>
+      integer().references(People, #id, onDelete: KeyAction.cascade)();
+  IntColumn get parentEventId => integer()
+      .nullable()
+      .references(PersonEvents, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text()();
+  TextColumn get description => text().withDefault(const Constant(''))();
+  DateTimeColumn get eventDate => dateTime().nullable()();
+
+  /// 1 = 普通, 2 = 关键, 3 = 核心转折
+  IntColumn get importance => integer().withDefault(const Constant(1))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 2c. Person-to-Person Interest Relationships
+class PersonRelations extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get sourcePersonId =>
+      integer().references(People, #id, onDelete: KeyAction.cascade)();
+  IntColumn get targetPersonId =>
+      integer().references(People, #id, onDelete: KeyAction.cascade)();
+  TextColumn get relationLabel => text()();
+  TextColumn get interestDescription => text().withDefault(const Constant(''))();
+
+  /// ally | mutual | neutral | caution | conflict
+  TextColumn get relationTone =>
+      text().withDefault(const Constant('neutral'))();
+  BoolColumn get isBidirectional =>
+      boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 3. Wardrobe Items Table
+class WardrobeItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get description => text().withDefault(const Constant(''))();
+  TextColumn get category => text().withDefault(const Constant('外套'))();
+  TextColumn get imageData => text().nullable()();
+  DateTimeColumn get firstWornDate => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 3b. Wardrobe Price Fluctuation Ledger
+class WardrobePriceHistory extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get itemId =>
+      integer().references(WardrobeItems, #id, onDelete: KeyAction.cascade)();
+  RealColumn get price => real()();
+  TextColumn get currency => text().withDefault(const Constant('¥'))();
+  DateTimeColumn get recordedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get note => text().withDefault(const Constant(''))();
+}
+
+/// 4. Self User Profile (Single Row id = 1)
+class UserProfiles extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withDefault(const Constant('未命名档案主'))();
+  IntColumn get age => integer().nullable()();
+  TextColumn get gender => text().withDefault(const Constant('未设定'))();
+  TextColumn get bio => text().withDefault(const Constant(''))();
+  TextColumn get avatarData => text().nullable()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 4b. Personal Features (Traits / Cognitive Attributes)
+class ProfileFeatures extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text()();
+  TextColumn get category => text().withDefault(const Constant('认知'))();
+  TextColumn get detail => text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 4c. Life Stages Timeline
+class LifeStages extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text()();
+  DateTimeColumn get startDate => dateTime()();
+  DateTimeColumn get endDate => dateTime().nullable()();
+  TextColumn get summary => text().withDefault(const Constant(''))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+}
+
+/// 4d. Memories (Reflective Essays)
+class Memories extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text()();
+  TextColumn get content => text().withDefault(const Constant(''))();
+  DateTimeColumn get memoryDate => dateTime().withDefault(currentDateAndTime)();
+  IntColumn get stageId => integer()
+      .nullable()
+      .references(LifeStages, #id, onDelete: KeyAction.setNull)();
+  TextColumn get moodTag => text().withDefault(const Constant('沉思'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+// ==================== MODULE 5: BIO-SYSTEM ====================
+
+/// 5a. Body Weight Logs
+class WeightLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  RealColumn get weightKg => real()();
+  DateTimeColumn get recordedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get note => text().withDefault(const Constant(''))();
+}
+
+/// 5b. Exercise Logs (Running & Custom Workouts, linked to Diet via kcal)
+class ExerciseLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// running | custom
+  TextColumn get exerciseType => text().withDefault(const Constant('running'))();
+  TextColumn get name => text().withDefault(const Constant('跑步'))();
+  RealColumn get distanceKm => real().nullable()();
+  IntColumn get durationMinutes => integer().withDefault(const Constant(30))();
+  RealColumn get caloriesKcal => real()();
+  DateTimeColumn get performedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get note => text().withDefault(const Constant(''))();
+}
+
+/// 5c. Sleep Logs (1h sleep = 2h awake budget)
+class SleepLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get sleepStart => dateTime()();
+  DateTimeColumn get sleepEnd => dateTime()();
+
+  /// 1..5 subjective quality
+  IntColumn get quality => integer().withDefault(const Constant(4))();
+  TextColumn get note => text().withDefault(const Constant(''))();
+}
+
+/// 5d. Diet / Meal Logs (energy in kJ, accumulates and decays over time)
+class MealLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text()();
+  RealColumn get energyKj => real()();
+  DateTimeColumn get eatenAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get note => text().withDefault(const Constant(''))();
+}
+
+// ==================== MODULE 6: ASSET SYSTEM & BOOKS ====================
+
+/// 6a. Customizable Asset Categories
+class AssetCategories extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 6b. Physical & Digital Assets
+class Assets extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get categoryId => integer()
+      .nullable()
+      .references(AssetCategories, #id, onDelete: KeyAction.setNull)();
+  TextColumn get name => text()();
+  TextColumn get imageData => text().nullable()();
+  RealColumn get purchasePrice => real().withDefault(const Constant(0))();
+  RealColumn get resaleValue => real().withDefault(const Constant(0))();
+  DateTimeColumn get purchaseDate => dateTime().nullable()();
+  TextColumn get description => text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 6c. Owned Books Library
+class Books extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text()();
+  TextColumn get author => text().withDefault(const Constant(''))();
+  TextColumn get coverData => text().nullable()();
+  IntColumn get totalPages => integer().withDefault(const Constant(100))();
+  IntColumn get readPages => integer().withDefault(const Constant(0))();
+  TextColumn get summary => text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 6d. Book Reading Notes with Chapter & Page Reference
+class BookNotes extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get bookId =>
+      integer().references(Books, #id, onDelete: KeyAction.cascade)();
+  TextColumn get chapter => text().withDefault(const Constant(''))();
+  TextColumn get pageRef => text().withDefault(const Constant(''))();
+  TextColumn get quote => text().withDefault(const Constant(''))();
+  TextColumn get content => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// App key-value metadata
+class AppMeta extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
+@DriftDatabase(
+  tables: [
+    Notes,
+    People,
+    PersonEvents,
+    PersonRelations,
+    WardrobeItems,
+    WardrobePriceHistory,
+    UserProfiles,
+    ProfileFeatures,
+    LifeStages,
+    Memories,
+    WeightLogs,
+    ExerciseLogs,
+    SleepLogs,
+    MealLogs,
+    AssetCategories,
+    Assets,
+    Books,
+    BookNotes,
+    AppMeta,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase([QueryExecutor? executor])
+      : super(executor ?? _openConnection());
+
+  @override
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (Migrator m) async {
+          await m.createAll();
+        },
+        onUpgrade: (Migrator m, int from, int to) async {
+          if (from < 2) {
+            await m.createTable(weightLogs);
+            await m.createTable(exerciseLogs);
+            await m.createTable(sleepLogs);
+            await m.createTable(mealLogs);
+            await m.createTable(assetCategories);
+            await m.createTable(assets);
+            await m.createTable(books);
+            await m.createTable(bookNotes);
+          }
+        },
+        beforeOpen: (details) async {
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
+
+  static QueryExecutor _openConnection() {
+    return driftDatabase(
+      name: 'cognitive_storage',
+      web: DriftWebOptions(
+        sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+        driftWorker: Uri.parse('drift_worker.js'),
+      ),
+    );
+  }
+
+  // ==================== INITIAL SEED ====================
+
+  Future<void> ensureInitialized() async {
+    final seededV1 = await (select(appMeta)
+          ..where((t) => t.key.equals('seeded_v1')))
+        .getSingleOrNull();
+    if (seededV1 == null) {
+      await seedSampleData();
+      await into(appMeta).insertOnConflictUpdate(
+        const AppMetaCompanion(key: Value('seeded_v1'), value: Value('true')),
+      );
+      await into(appMeta).insertOnConflictUpdate(
+        const AppMetaCompanion(key: Value('seeded_v2'), value: Value('true')),
+      );
+      return;
+    }
+
+    // Existing v1 users upgrading to v2: seed only Bio & Asset samples once
+    final seededV2 = await (select(appMeta)
+          ..where((t) => t.key.equals('seeded_v2')))
+        .getSingleOrNull();
+    if (seededV2 == null) {
+      await seedBioAndAssetSampleData();
+      await into(appMeta).insertOnConflictUpdate(
+        const AppMetaCompanion(key: Value('seeded_v2'), value: Value('true')),
+      );
+    }
+  }
+
+  Future<void> clearAllData() async {
+    await transaction(() async {
+      await delete(personRelations).go();
+      await delete(personEvents).go();
+      await delete(people).go();
+      await delete(wardrobePriceHistory).go();
+      await delete(wardrobeItems).go();
+      await delete(memories).go();
+      await delete(lifeStages).go();
+      await delete(profileFeatures).go();
+      await delete(userProfiles).go();
+      await delete(notes).go();
+      await delete(weightLogs).go();
+      await delete(exerciseLogs).go();
+      await delete(sleepLogs).go();
+      await delete(mealLogs).go();
+      await delete(bookNotes).go();
+      await delete(books).go();
+      await delete(assets).go();
+      await delete(assetCategories).go();
+    });
+    await into(userProfiles).insert(
+      UserProfilesCompanion.insert(
+        name: const Value('档案主'),
+        gender: const Value('未设定'),
+        bio: const Value('将记忆外包，保持理性与秩序。'),
+      ),
+    );
+    // Keep one default asset category so asset creation works smoothly
+    await into(assetCategories).insert(
+      AssetCategoriesCompanion.insert(name: '电子设备'),
+    );
+  }
+
+  Future<void> seedSampleData() async {
+    final now = DateTime.now();
+    await transaction(() async {
+      // Notes
+      await into(notes).insert(
+        NotesCompanion.insert(
+          title: const Value('关于「记忆外包」的使用原则'),
+          content: const Value(
+            '人脑擅长联想与推理，不擅长精确存储细节。\n\n'
+            '1. 见面后 10 分钟内记录对方的穿着、神态与关键利益诉求。\n'
+            '2. 重大事件拆解为「主事件 → 子事件」，保留因果链路。\n'
+            '3. 物品消费记录价格浮动，区分情绪消费与长期价值。\n'
+            '4. 定期写下阶段性复盘与 Memory，观察自身认知的演进。',
+          ),
+          category: const Value('方法论'),
+          tagsJson: Value(jsonEncode(['认知系统', '工作流'])),
+          isPinned: const Value(true),
+          createdAt: Value(now.subtract(const Duration(days: 5))),
+          updatedAt: Value(now.subtract(const Duration(hours: 6))),
+        ),
+      );
+
+      await into(notes).insert(
+        NotesCompanion.insert(
+          title: const Value('城南峰会后的几点观察'),
+          content: const Value(
+            '林砚舟在讨论供应链合作时刻意回避了华东区渠道细节，而沈知微两次主动帮他圆场。\n'
+            '推测二人私下已经就 Q2 资源分配达成某种默契，后续谈判需提前核实上游报价。',
+          ),
+          category: const Value('推理'),
+          tagsJson: Value(jsonEncode(['观察', '商业博弈'])),
+          isPinned: const Value(false),
+          createdAt: Value(now.subtract(const Duration(days: 2))),
+          updatedAt: Value(now.subtract(const Duration(days: 1))),
+        ),
+      );
+
+      // People
+      final p1 = await into(people).insert(
+        PeopleCompanion.insert(
+          name: '林砚舟',
+          alias: const Value('林总 / 砚舟'),
+          appearanceDesc: const Value(
+            '身高约 181cm，偏瘦挺拔，戴无框钛金属眼镜；说话语速沉稳，思考时习惯用右手食指轻敲桌面。',
+          ),
+          frequentClothing: const Value('深炭灰定制羊绒大衣、黑色高领针织、棕色德比鞋'),
+          interestWithMe: const Value('核心项目潜在合作方，目前处于信息试探与利益对齐阶段，互有技术与渠道需求。'),
+          interestWithMeType: const Value('mutual'),
+          notes: const Value('极度看重守时与数据支撑，沟通切忌情绪化铺垫。'),
+          createdAt: Value(now.subtract(const Duration(days: 20))),
+          updatedAt: Value(now.subtract(const Duration(days: 1))),
+        ),
+      );
+
+      final p2 = await into(people).insert(
+        PeopleCompanion.insert(
+          name: '沈知微',
+          alias: const Value('知微'),
+          appearanceDesc: const Value(
+            '中等身材，齐肩黑发常束低马尾，眼神敏锐，笑时左颊有浅酒窝；偏好极简金属配饰。',
+          ),
+          frequentClothing: const Value('米白廓形西装外套、真丝衬衫、黑色乐福鞋'),
+          interestWithMe: const Value('长期信息盟友，曾在两次关键行业节点提供精准情报，彼此高度信任。'),
+          interestWithMeType: const Value('ally'),
+          notes: const Value('偏好手冲浅烘埃塞俄比亚豆；回复消息多集中在晚间 10 点后。'),
+          createdAt: Value(now.subtract(const Duration(days: 40))),
+          updatedAt: Value(now.subtract(const Duration(days: 2))),
+        ),
+      );
+
+      final p3 = await into(people).insert(
+        PeopleCompanion.insert(
+          name: '顾承安',
+          alias: const Value('顾顾问'),
+          appearanceDesc: const Value(
+            '微胖，梳背头，佩戴复古机械表；嗓音洪亮，善于主导饭局节奏。',
+          ),
+          frequentClothing: const Value('藏青双排扣西服、酒红口袋巾、黑框醋酸眼镜'),
+          interestWithMe: const Value('在华东区竞标中存在直接利益重叠，需保持礼貌距离并防范核心方案泄露。'),
+          interestWithMeType: const Value('caution'),
+          notes: const Value('擅长用人情交换底价信息。'),
+          createdAt: Value(now.subtract(const Duration(days: 12))),
+          updatedAt: Value(now.subtract(const Duration(days: 3))),
+        ),
+      );
+
+      final e1 = await into(personEvents).insert(
+        PersonEventsCompanion.insert(
+          personId: p1,
+          title: '城南科技峰会首次深谈',
+          description: const Value('在闭门茶歇区交流约 40 分钟，明确表达对本地化数据工具的兴趣。'),
+          eventDate: Value(now.subtract(const Duration(days: 8))),
+          importance: const Value(3),
+        ),
+      );
+
+      await into(personEvents).insert(
+        PersonEventsCompanion.insert(
+          personId: p1,
+          parentEventId: Value(e1),
+          title: '提及华东供应链痛点',
+          description: const Value('无意间透露现有外包团队交付周期过长，存在替换窗口。'),
+          eventDate: Value(now.subtract(const Duration(days: 8))),
+          importance: const Value(2),
+        ),
+      );
+
+      await into(personEvents).insert(
+        PersonEventsCompanion.insert(
+          personId: p1,
+          parentEventId: Value(e1),
+          title: '约定下周二发送初步架构方案',
+          description: const Value('已确认收件邮箱，需重点突出离线安全与成本对比。'),
+          eventDate: Value(now.subtract(const Duration(days: 6))),
+          importance: const Value(2),
+        ),
+      );
+
+      final e2 = await into(personEvents).insert(
+        PersonEventsCompanion.insert(
+          personId: p2,
+          title: '私下引荐林砚舟',
+          description: const Value('提前梳理了林砚舟的决策风格，帮助首次会面迅速切入主题。'),
+          eventDate: Value(now.subtract(const Duration(days: 10))),
+          importance: const Value(3),
+        ),
+      );
+      await into(personEvents).insert(
+        PersonEventsCompanion.insert(
+          personId: p2,
+          parentEventId: Value(e2),
+          title: '复盘峰会各方立场',
+          description: const Value('提醒注意顾承安近期与林砚舟副手有频繁接触。'),
+          eventDate: Value(now.subtract(const Duration(days: 7))),
+          importance: const Value(2),
+        ),
+      );
+
+      await into(personRelations).insert(
+        PersonRelationsCompanion.insert(
+          sourcePersonId: p1,
+          targetPersonId: p2,
+          relationLabel: '前同事 / 行业互助',
+          interestDescription: const Value('二人早年共事三年，在项目信息与高层背书上互为支点。'),
+          relationTone: const Value('ally'),
+          isBidirectional: const Value(true),
+        ),
+      );
+
+      await into(personRelations).insert(
+        PersonRelationsCompanion.insert(
+          sourcePersonId: p1,
+          targetPersonId: p3,
+          relationLabel: '渠道博弈',
+          interestDescription: const Value('表面维持商务往来，但在华东分销分成上存在明显分歧。'),
+          relationTone: const Value('conflict'),
+          isBidirectional: const Value(true),
+        ),
+      );
+
+      await into(personRelations).insert(
+        PersonRelationsCompanion.insert(
+          sourcePersonId: p2,
+          targetPersonId: p3,
+          relationLabel: '谨慎观望',
+          interestDescription: const Value('有过一次间接项目交集，沈知微对其承诺兑现率持保留态度。'),
+          relationTone: const Value('caution'),
+          isBidirectional: const Value(false),
+        ),
+      );
+
+      // Wardrobe
+      final w1 = await into(wardrobeItems).insert(
+        WardrobeItemsCompanion.insert(
+          name: '深炭灰双面羊绒大衣',
+          description: const Value('100% 澳洲美利奴与山羊绒混纺，落肩剪裁，适合秋冬正式与半正式场合，垂坠感极佳。'),
+          category: const Value('外套'),
+          firstWornDate: Value(now.subtract(const Duration(days: 145))),
+          createdAt: Value(now.subtract(const Duration(days: 150))),
+          updatedAt: Value(now.subtract(const Duration(days: 10))),
+        ),
+      );
+      await into(wardrobePriceHistory).insert(
+        WardrobePriceHistoryCompanion.insert(
+          itemId: w1,
+          price: 3890,
+          recordedAt: Value(now.subtract(const Duration(days: 180))),
+          note: const Value('专柜首发挂牌价'),
+        ),
+      );
+      await into(wardrobePriceHistory).insert(
+        WardrobePriceHistoryCompanion.insert(
+          itemId: w1,
+          price: 3280,
+          recordedAt: Value(now.subtract(const Duration(days: 150))),
+          note: const Value('会员季折扣实付购入'),
+        ),
+      );
+      await into(wardrobePriceHistory).insert(
+        WardrobePriceHistoryCompanion.insert(
+          itemId: w1,
+          price: 2950,
+          recordedAt: Value(now.subtract(const Duration(days: 60))),
+          note: const Value('季末清仓参考价'),
+        ),
+      );
+      await into(wardrobePriceHistory).insert(
+        WardrobePriceHistoryCompanion.insert(
+          itemId: w1,
+          price: 3420,
+          recordedAt: Value(now.subtract(const Duration(days: 10))),
+          note: const Value('今年新款同面料涨价后市场参考'),
+        ),
+      );
+
+      final w2 = await into(wardrobeItems).insert(
+        WardrobeItemsCompanion.insert(
+          name: '黑色牛皮德比鞋',
+          description: const Value('固特异沿条工艺，雨天防滑橡胶底，长距离步行舒适，百搭深色长裤。'),
+          category: const Value('鞋履'),
+          firstWornDate: Value(now.subtract(const Duration(days: 64))),
+          createdAt: Value(now.subtract(const Duration(days: 70))),
+          updatedAt: Value(now.subtract(const Duration(days: 5))),
+        ),
+      );
+      await into(wardrobePriceHistory).insert(
+        WardrobePriceHistoryCompanion.insert(
+          itemId: w2,
+          price: 1680,
+          recordedAt: Value(now.subtract(const Duration(days: 90))),
+          note: const Value('官方定价'),
+        ),
+      );
+      await into(wardrobePriceHistory).insert(
+        WardrobePriceHistoryCompanion.insert(
+          itemId: w2,
+          price: 1390,
+          recordedAt: Value(now.subtract(const Duration(days: 70))),
+          note: const Value('活动满减入手'),
+        ),
+      );
+      await into(wardrobePriceHistory).insert(
+        WardrobePriceHistoryCompanion.insert(
+          itemId: w2,
+          price: 1450,
+          recordedAt: Value(now.subtract(const Duration(days: 14))),
+          note: const Value('近期同款二级市场均价'),
+        ),
+      );
+
+      // User Profile
+      await into(userProfiles).insert(
+        UserProfilesCompanion.insert(
+          name: const Value('观察者 #01'),
+          age: const Value(26),
+          gender: const Value('男'),
+          bio: const Value('以结构化档案对抗遗忘，在细节与联系中建立清醒的判断。'),
+        ),
+      );
+
+      await into(profileFeatures).insert(
+        ProfileFeaturesCompanion.insert(
+          title: '夜间深度思考偏好',
+          category: const Value('作息与习惯'),
+          detail: const Value('22:00 - 01:00 专注力最高，适合系统架构设计与复杂问题拆解。'),
+        ),
+      );
+      await into(profileFeatures).insert(
+        ProfileFeaturesCompanion.insert(
+          title: '高维因果归因倾向',
+          category: const Value('认知特征'),
+          detail: const Value('倾向透过表层情绪直接寻找各方利益结构与激励机制。'),
+        ),
+      );
+      await into(profileFeatures).insert(
+        ProfileFeaturesCompanion.insert(
+          title: '极简实用审美',
+          category: const Value('偏好'),
+          detail: const Value('日常物品偏好低饱和度中性色、耐用品质与清晰的功能边界。'),
+        ),
+      );
+
+      final s1 = await into(lifeStages).insert(
+        LifeStagesCompanion.insert(
+          title: '大学与系统思维启蒙期',
+          startDate: DateTime(2019, 9, 1),
+          endDate: Value(DateTime(2023, 6, 30)),
+          summary: const Value('建立计算机与工程底座，首次意识到个人知识体系与外脑工具的重要性。'),
+          sortOrder: const Value(1),
+        ),
+      );
+      final s2 = await into(lifeStages).insert(
+        LifeStagesCompanion.insert(
+          title: '独立探索与认知架构期',
+          startDate: DateTime(2023, 7, 1),
+          endDate: const Value(null),
+          summary: const Value('进入复杂真实社会协作，开始系统记录人脉脉络、消费决策与自我模型。'),
+          sortOrder: const Value(2),
+        ),
+      );
+
+      await into(memories).insert(
+        MemoriesCompanion.insert(
+          title: '暴雨夜的图书馆闭馆铃',
+          content: const Value(
+            '那年秋末下着少见的急雨，晚上十点半闭馆铃响起时，自习室只剩下三盏台灯亮着。\n\n'
+            '收拾书包走到屋檐下，看着雨水把路灯拉成细碎的金色线条，突然意识到很多以为永远不会忘的瞬间，其实过三年就会只剩一个模糊的轮廓。'
+            '也是从那晚开始，我萌生了把记忆外包成一座安静档案馆的想法。',
+          ),
+          memoryDate: Value(DateTime(2022, 11, 14)),
+          stageId: Value(s1),
+          moodTag: const Value('静谧'),
+        ),
+      );
+
+      await into(memories).insert(
+        MemoriesCompanion.insert(
+          title: '第一次独立复盘复杂合作谈判',
+          content: const Value(
+            '会议结束后没有急着下结论，而是把在场四个人的发言顺序、停顿点和利益诉求逐条画在草稿纸上。\n\n'
+            '当线条连起来的那一刻，原本显得矛盾的表态瞬间变得合乎逻辑。情绪会制造迷雾，而结构化的事实会让真相自己浮出水面。',
+          ),
+          memoryDate: Value(now.subtract(const Duration(days: 18))),
+          stageId: Value(s2),
+          moodTag: const Value('洞察'),
+        ),
+      );
+    });
+
+    await seedBioAndAssetSampleData();
+  }
+
+  Future<void> seedBioAndAssetSampleData() async {
+    final now = DateTime.now();
+    await transaction(() async {
+      // Bio: Weight Logs
+      await into(weightLogs).insert(
+        WeightLogsCompanion.insert(
+          weightKg: 68.4,
+          recordedAt: Value(now.subtract(const Duration(days: 14))),
+          note: const Value('晨起空腹'),
+        ),
+      );
+      await into(weightLogs).insert(
+        WeightLogsCompanion.insert(
+          weightKg: 67.9,
+          recordedAt: Value(now.subtract(const Duration(days: 7))),
+          note: const Value('夜跑后次日晨重'),
+        ),
+      );
+      await into(weightLogs).insert(
+        WeightLogsCompanion.insert(
+          weightKg: 67.5,
+          recordedAt: Value(now.subtract(const Duration(days: 1))),
+          note: const Value('体脂平稳下降'),
+        ),
+      );
+
+      // Bio: Sleep Logs (woke up ~2 hours ago after 7.5h sleep -> 15h awake budget!)
+      await into(sleepLogs).insert(
+        SleepLogsCompanion.insert(
+          sleepStart: now.subtract(const Duration(days: 1, hours: 9)),
+          sleepEnd: now.subtract(const Duration(days: 1, hours: 2)),
+          quality: const Value(4),
+          note: const Value('深度睡眠比例良好'),
+        ),
+      );
+      await into(sleepLogs).insert(
+        SleepLogsCompanion.insert(
+          sleepStart: now.subtract(const Duration(hours: 9, minutes: 30)),
+          sleepEnd: now.subtract(const Duration(hours: 2)),
+          quality: const Value(5),
+          note: const Value('自然醒，精力充沛'),
+        ),
+      );
+
+      // Bio: Meals & Exercise (demonstrating accumulation + workout kcal deduction!)
+      await into(mealLogs).insert(
+        MealLogsCompanion.insert(
+          title: '高蛋白早餐（鸡蛋 + 全麦 + 黑咖啡）',
+          energyKj: 2150,
+          eatenAt: Value(now.subtract(const Duration(hours: 2, minutes: 20))),
+          note: const Value('约 514 kcal'),
+        ),
+      );
+      await into(mealLogs).insert(
+        MealLogsCompanion.insert(
+          title: '坚果能量加餐',
+          energyKj: 620,
+          eatenAt: Value(now.subtract(const Duration(minutes: 45))),
+          note: const Value('杏仁 + 核桃'),
+        ),
+      );
+
+      await into(exerciseLogs).insert(
+        ExerciseLogsCompanion.insert(
+          exerciseType: const Value('running'),
+          name: const Value('晨间有氧慢跑'),
+          distanceKm: const Value(5.2),
+          durationMinutes: const Value(29),
+          caloriesKcal: 340,
+          performedAt: Value(now.subtract(const Duration(hours: 1, minutes: 15))),
+          note: const Value('心率稳定在 145 bpm，配速平稳'),
+        ),
+      );
+      await into(exerciseLogs).insert(
+        ExerciseLogsCompanion.insert(
+          exerciseType: const Value('custom'),
+          name: const Value('壶铃核心力量训练'),
+          durationMinutes: const Value(35),
+          caloriesKcal: 260,
+          performedAt: Value(now.subtract(const Duration(days: 1, hours: 3))),
+          note: const Value('4 组 × 15 次摇摆 + 农夫行走'),
+        ),
+      );
+
+      // Asset Categories
+      final catTech = await into(assetCategories).insert(
+        AssetCategoriesCompanion.insert(name: '电子设备'),
+      );
+      final catTool = await into(assetCategories).insert(
+        AssetCategoriesCompanion.insert(name: '精密器具'),
+      );
+      await into(assetCategories).insert(
+        AssetCategoriesCompanion.insert(name: '居家资产'),
+      );
+
+      // Assets
+      await into(assets).insert(
+        AssetsCompanion.insert(
+          categoryId: Value(catTech),
+          name: '主力开发工作站主机',
+          purchasePrice: const Value(14800),
+          resaleValue: const Value(10500),
+          purchaseDate: Value(now.subtract(const Duration(days: 280))),
+          description: const Value(
+            '64GB 内存 + 2TB NVMe SSD，用于本地大模型推理、Flutter 跨平台编译与个人数据库托管。',
+          ),
+        ),
+      );
+      await into(assets).insert(
+        AssetsCompanion.insert(
+          categoryId: Value(catTech),
+          name: '降噪头戴式监听耳机',
+          purchasePrice: const Value(2499),
+          resaleValue: const Value(1650),
+          purchaseDate: Value(now.subtract(const Duration(days: 190))),
+          description: const Value('深度阅读与推理思考时的声学隔离工具，续航 30 小时。'),
+        ),
+      );
+      await into(assets).insert(
+        AssetsCompanion.insert(
+          categoryId: Value(catTool),
+          name: '手动意式精密磨豆机',
+          purchasePrice: const Value(1280),
+          resaleValue: const Value(980),
+          purchaseDate: Value(now.subtract(const Duration(days: 120))),
+          description: const Value('CNC 精钢磨芯，刻度微调精准，长期耐用保值率高。'),
+        ),
+      );
+
+      // Books & Book Notes
+      final b1 = await into(books).insert(
+        BooksCompanion.insert(
+          title: '思考，快与慢',
+          author: const Value('丹尼尔·卡尼曼'),
+          totalPages: const Value(424),
+          readPages: const Value(286),
+          summary: const Value('系统 1 与系统 2 双轨认知模型的奠基之作，剖析启发式与认知偏差。'),
+        ),
+      );
+      await into(bookNotes).insert(
+        BookNotesCompanion.insert(
+          bookId: b1,
+          chapter: const Value('第 11 章 · 锚定效应'),
+          pageRef: const Value('P.106'),
+          quote: const Value('任何数字都会成为估值的起点，即便我们明知它是随机生成的。'),
+          content: '商业谈判中先报出有理有据的锚点区间，比被动回应对方报价更能掌握认知主导权。',
+        ),
+      );
+      await into(bookNotes).insert(
+        BookNotesCompanion.insert(
+          bookId: b1,
+          chapter: const Value('第 20 章 · 效度错觉'),
+          pageRef: const Value('P.194 - P.196'),
+          quote: const Value('主观自信并非准确性的可靠指标，它往往只反映故事编织得是否连贯。'),
+          content: '复盘人物与事件时必须强迫自己列出「反证清单」，避免用单一流畅叙事掩盖漏洞。',
+        ),
+      );
+
+      final b2 = await into(books).insert(
+        BooksCompanion.insert(
+          title: '穷查理宝典',
+          author: const Value('彼得·考夫曼'),
+          totalPages: const Value(512),
+          readPages: const Value(148),
+          summary: const Value('多元思维模型格栅与跨学科理性决策手册。'),
+        ),
+      );
+      await into(bookNotes).insert(
+        BookNotesCompanion.insert(
+          bookId: b2,
+          chapter: const Value('第四讲 · 人类误判心理学'),
+          pageRef: const Value('P.445'),
+          quote: const Value('永远不要低估激励机制的力量——告诉我激励是什么，我就告诉你结果是什么。'),
+          content: '与人脉模块中的「利益关系」字段高度呼应：分析行为先看激励结构，再看口头承诺。',
+        ),
+      );
+    });
+  }
+
+  // ==================== META / SETTINGS ====================
+
+  Stream<double> watchBasalBurnKjPerHour() {
+    return (select(appMeta)..where((t) => t.key.equals('basal_burn_kj_per_hour')))
+        .watchSingleOrNull()
+        .map((row) => double.tryParse(row?.value ?? '') ?? 350.0);
+  }
+
+  Future<void> setBasalBurnKjPerHour(double kjPerHour) {
+    return into(appMeta).insertOnConflictUpdate(
+      AppMetaCompanion(
+        key: const Value('basal_burn_kj_per_hour'),
+        value: Value(kjPerHour.toStringAsFixed(1)),
+      ),
+    );
+  }
+
+  // ==================== NOTES CRUD ====================
+
+  Stream<List<Note>> watchNotes() {
+    return (select(notes)
+          ..orderBy([
+            (t) => OrderingTerm.desc(t.isPinned),
+            (t) => OrderingTerm.desc(t.updatedAt),
+          ]))
+        .watch();
+  }
+
+  Future<int> createNote({
+    required String title,
+    required String content,
+    String category = '观察',
+    List<String> tags = const [],
+    bool isPinned = false,
+  }) {
+    final now = DateTime.now();
+    return into(notes).insert(
+      NotesCompanion.insert(
+        title: Value(title),
+        content: Value(content),
+        category: Value(category),
+        tagsJson: Value(jsonEncode(tags)),
+        isPinned: Value(isPinned),
+        createdAt: Value(now),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
+  Future<void> updateNote(Note note) {
+    return update(notes).replace(note.copyWith(updatedAt: DateTime.now()));
+  }
+
+  Future<void> deleteNote(int id) {
+    return (delete(notes)..where((t) => t.id.equals(id))).go();
+  }
+
+  // ==================== PEOPLE CRUD ====================
+
+  Stream<List<PeopleData>> watchPeople() {
+    return (select(people)
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
+  Future<int> upsertPerson(PeopleCompanion companion) {
+    return into(people).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deletePerson(int id) {
+    return (delete(people)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<PersonEvent>> watchEventsForPerson(int personId) {
+    return (select(personEvents)
+          ..where((t) => t.personId.equals(personId))
+          ..orderBy([
+            (t) => OrderingTerm.desc(t.eventDate),
+            (t) => OrderingTerm.desc(t.createdAt),
+          ]))
+        .watch();
+  }
+
+  Stream<List<PersonEvent>> watchAllEvents() {
+    return (select(personEvents)
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+        .watch();
+  }
+
+  Future<int> upsertPersonEvent(PersonEventsCompanion companion) {
+    return into(personEvents).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deletePersonEvent(int id) {
+    return (delete(personEvents)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<PersonRelation>> watchAllRelations() {
+    return (select(personRelations)
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+        .watch();
+  }
+
+  Stream<List<PersonRelation>> watchRelationsForPerson(int personId) {
+    return (select(personRelations)
+          ..where((t) =>
+              t.sourcePersonId.equals(personId) |
+              t.targetPersonId.equals(personId))
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+        .watch();
+  }
+
+  Future<int> upsertPersonRelation(PersonRelationsCompanion companion) {
+    return into(personRelations).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deletePersonRelation(int id) {
+    return (delete(personRelations)..where((t) => t.id.equals(id))).go();
+  }
+
+  // ==================== WARDROBE CRUD ====================
+
+  Stream<List<WardrobeItem>> watchWardrobeItems() {
+    return (select(wardrobeItems)
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
+  Stream<List<WardrobePriceHistoryData>> watchAllPriceHistory() {
+    return (select(wardrobePriceHistory)
+          ..orderBy([(t) => OrderingTerm.asc(t.recordedAt)]))
+        .watch();
+  }
+
+  Stream<List<WardrobePriceHistoryData>> watchPriceHistoryForItem(int itemId) {
+    return (select(wardrobePriceHistory)
+          ..where((t) => t.itemId.equals(itemId))
+          ..orderBy([(t) => OrderingTerm.asc(t.recordedAt)]))
+        .watch();
+  }
+
+  Future<int> upsertWardrobeItem(WardrobeItemsCompanion companion) {
+    return into(wardrobeItems).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deleteWardrobeItem(int id) {
+    return (delete(wardrobeItems)..where((t) => t.id.equals(id))).go();
+  }
+
+  Future<int> addPricePoint(WardrobePriceHistoryCompanion companion) {
+    return into(wardrobePriceHistory).insert(companion);
+  }
+
+  Future<void> deletePricePoint(int id) {
+    return (delete(wardrobePriceHistory)..where((t) => t.id.equals(id))).go();
+  }
+
+  // ==================== PROFILE, FEATURES, STAGES, MEMORIES ====================
+
+  Stream<UserProfile?> watchUserProfile() {
+    return (select(userProfiles)..limit(1)).watchSingleOrNull();
+  }
+
+  Future<void> saveUserProfile({
+    int? id,
+    required String name,
+    int? age,
+    required String gender,
+    required String bio,
+    String? avatarData,
+  }) async {
+    if (id != null) {
+      await (update(userProfiles)..where((t) => t.id.equals(id))).write(
+        UserProfilesCompanion(
+          name: Value(name),
+          age: Value(age),
+          gender: Value(gender),
+          bio: Value(bio),
+          avatarData: Value(avatarData),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+    } else {
+      await into(userProfiles).insert(
+        UserProfilesCompanion.insert(
+          name: Value(name),
+          age: Value(age),
+          gender: Value(gender),
+          bio: Value(bio),
+          avatarData: Value(avatarData),
+        ),
+      );
+    }
+  }
+
+  Stream<List<ProfileFeature>> watchFeatures() {
+    return (select(profileFeatures)
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+        .watch();
+  }
+
+  Future<int> upsertFeature(ProfileFeaturesCompanion companion) {
+    return into(profileFeatures).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deleteFeature(int id) {
+    return (delete(profileFeatures)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<LifeStage>> watchLifeStages() {
+    return (select(lifeStages)
+          ..orderBy([
+            (t) => OrderingTerm.desc(t.startDate),
+            (t) => OrderingTerm.desc(t.sortOrder),
+          ]))
+        .watch();
+  }
+
+  Future<int> upsertLifeStage(LifeStagesCompanion companion) {
+    return into(lifeStages).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deleteLifeStage(int id) {
+    return (delete(lifeStages)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<Memory>> watchMemories() {
+    return (select(memories)
+          ..orderBy([
+            (t) => OrderingTerm.desc(t.memoryDate),
+            (t) => OrderingTerm.desc(t.updatedAt),
+          ]))
+        .watch();
+  }
+
+  Future<int> upsertMemory(MemoriesCompanion companion) {
+    return into(memories).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deleteMemory(int id) {
+    return (delete(memories)..where((t) => t.id.equals(id))).go();
+  }
+
+  // ==================== BIO-SYSTEM CRUD ====================
+
+  Stream<List<WeightLog>> watchWeightLogs() {
+    return (select(weightLogs)
+          ..orderBy([(t) => OrderingTerm.asc(t.recordedAt)]))
+        .watch();
+  }
+
+  Future<int> addWeightLog(WeightLogsCompanion companion) {
+    return into(weightLogs).insert(companion);
+  }
+
+  Future<void> deleteWeightLog(int id) {
+    return (delete(weightLogs)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<ExerciseLog>> watchExerciseLogs() {
+    return (select(exerciseLogs)
+          ..orderBy([(t) => OrderingTerm.desc(t.performedAt)]))
+        .watch();
+  }
+
+  Future<int> upsertExerciseLog(ExerciseLogsCompanion companion) {
+    return into(exerciseLogs).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deleteExerciseLog(int id) {
+    return (delete(exerciseLogs)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<SleepLog>> watchSleepLogs() {
+    return (select(sleepLogs)
+          ..orderBy([(t) => OrderingTerm.desc(t.sleepEnd)]))
+        .watch();
+  }
+
+  Future<int> upsertSleepLog(SleepLogsCompanion companion) {
+    return into(sleepLogs).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deleteSleepLog(int id) {
+    return (delete(sleepLogs)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<MealLog>> watchMealLogs() {
+    return (select(mealLogs)
+          ..orderBy([(t) => OrderingTerm.desc(t.eatenAt)]))
+        .watch();
+  }
+
+  Future<int> upsertMealLog(MealLogsCompanion companion) {
+    return into(mealLogs).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deleteMealLog(int id) {
+    return (delete(mealLogs)..where((t) => t.id.equals(id))).go();
+  }
+
+  // ==================== ASSETS & BOOKS CRUD ====================
+
+  Stream<List<AssetCategory>> watchAssetCategories() {
+    return (select(assetCategories)
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .watch();
+  }
+
+  Future<int> upsertAssetCategory(AssetCategoriesCompanion companion) {
+    return into(assetCategories).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deleteAssetCategory(int id) {
+    return (delete(assetCategories)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<Asset>> watchAssets() {
+    return (select(assets)
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
+  Future<int> upsertAsset(AssetsCompanion companion) {
+    return into(assets).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deleteAsset(int id) {
+    return (delete(assets)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<Book>> watchBooks() {
+    return (select(books)
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
+  Future<int> upsertBook(BooksCompanion companion) {
+    return into(books).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> updateBookProgress(int bookId, int readPages) {
+    return (update(books)..where((t) => t.id.equals(bookId))).write(
+      BooksCompanion(
+        readPages: Value(readPages),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<void> deleteBook(int id) {
+    return (delete(books)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<BookNote>> watchAllBookNotes() {
+    return (select(bookNotes)
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
+  Stream<List<BookNote>> watchBookNotesForBook(int bookId) {
+    return (select(bookNotes)
+          ..where((t) => t.bookId.equals(bookId))
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+        .watch();
+  }
+
+  Future<int> upsertBookNote(BookNotesCompanion companion) {
+    return into(bookNotes).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deleteBookNote(int id) {
+    return (delete(bookNotes)..where((t) => t.id.equals(id))).go();
+  }
+
+  // ==================== JSON EXPORT / IMPORT BACKUP ====================
+
+  Future<String> exportToJson() async {
+    final payload = {
+      'schemaVersion': schemaVersion,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'app': 'Cognitive Storage',
+      'notes': (await select(notes).get()).map((e) => e.toJson()).toList(),
+      'people': (await select(people).get()).map((e) => e.toJson()).toList(),
+      'personEvents':
+          (await select(personEvents).get()).map((e) => e.toJson()).toList(),
+      'personRelations':
+          (await select(personRelations).get()).map((e) => e.toJson()).toList(),
+      'wardrobeItems':
+          (await select(wardrobeItems).get()).map((e) => e.toJson()).toList(),
+      'wardrobePriceHistory': (await select(wardrobePriceHistory).get())
+          .map((e) => e.toJson())
+          .toList(),
+      'userProfiles':
+          (await select(userProfiles).get()).map((e) => e.toJson()).toList(),
+      'profileFeatures':
+          (await select(profileFeatures).get()).map((e) => e.toJson()).toList(),
+      'lifeStages':
+          (await select(lifeStages).get()).map((e) => e.toJson()).toList(),
+      'memories':
+          (await select(memories).get()).map((e) => e.toJson()).toList(),
+      'weightLogs':
+          (await select(weightLogs).get()).map((e) => e.toJson()).toList(),
+      'exerciseLogs':
+          (await select(exerciseLogs).get()).map((e) => e.toJson()).toList(),
+      'sleepLogs':
+          (await select(sleepLogs).get()).map((e) => e.toJson()).toList(),
+      'mealLogs':
+          (await select(mealLogs).get()).map((e) => e.toJson()).toList(),
+      'assetCategories':
+          (await select(assetCategories).get()).map((e) => e.toJson()).toList(),
+      'assets': (await select(assets).get()).map((e) => e.toJson()).toList(),
+      'books': (await select(books).get()).map((e) => e.toJson()).toList(),
+      'bookNotes':
+          (await select(bookNotes).get()).map((e) => e.toJson()).toList(),
+    };
+    return const JsonEncoder.withIndent('  ').convert(payload);
+  }
+
+  Future<void> importFromJson(String rawJson) async {
+    final decoded = jsonDecode(rawJson) as Map<String, dynamic>;
+    await transaction(() async {
+      await delete(personRelations).go();
+      await delete(personEvents).go();
+      await delete(people).go();
+      await delete(wardrobePriceHistory).go();
+      await delete(wardrobeItems).go();
+      await delete(memories).go();
+      await delete(lifeStages).go();
+      await delete(profileFeatures).go();
+      await delete(userProfiles).go();
+      await delete(notes).go();
+      await delete(weightLogs).go();
+      await delete(exerciseLogs).go();
+      await delete(sleepLogs).go();
+      await delete(mealLogs).go();
+      await delete(bookNotes).go();
+      await delete(books).go();
+      await delete(assets).go();
+      await delete(assetCategories).go();
+
+      for (final item in (decoded['notes'] as List? ?? [])) {
+        await into(notes).insert(Note.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['people'] as List? ?? [])) {
+        await into(people)
+            .insert(PeopleData.fromJson(item as Map<String, dynamic>));
+      }
+      final eventsList = (decoded['personEvents'] as List? ?? [])
+          .map((e) => PersonEvent.fromJson(e as Map<String, dynamic>))
+          .toList();
+      for (final e in eventsList.where((e) => e.parentEventId == null)) {
+        await into(personEvents).insert(e);
+      }
+      for (final e in eventsList.where((e) => e.parentEventId != null)) {
+        await into(personEvents).insert(e);
+      }
+      for (final item in (decoded['personRelations'] as List? ?? [])) {
+        await into(personRelations)
+            .insert(PersonRelation.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['wardrobeItems'] as List? ?? [])) {
+        await into(wardrobeItems)
+            .insert(WardrobeItem.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['wardrobePriceHistory'] as List? ?? [])) {
+        await into(wardrobePriceHistory).insert(
+          WardrobePriceHistoryData.fromJson(item as Map<String, dynamic>),
+        );
+      }
+      for (final item in (decoded['userProfiles'] as List? ?? [])) {
+        await into(userProfiles)
+            .insert(UserProfile.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['profileFeatures'] as List? ?? [])) {
+        await into(profileFeatures)
+            .insert(ProfileFeature.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['lifeStages'] as List? ?? [])) {
+        await into(lifeStages)
+            .insert(LifeStage.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['memories'] as List? ?? [])) {
+        await into(memories)
+            .insert(Memory.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['weightLogs'] as List? ?? [])) {
+        await into(weightLogs)
+            .insert(WeightLog.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['exerciseLogs'] as List? ?? [])) {
+        await into(exerciseLogs)
+            .insert(ExerciseLog.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['sleepLogs'] as List? ?? [])) {
+        await into(sleepLogs)
+            .insert(SleepLog.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['mealLogs'] as List? ?? [])) {
+        await into(mealLogs)
+            .insert(MealLog.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['assetCategories'] as List? ?? [])) {
+        await into(assetCategories)
+            .insert(AssetCategory.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['assets'] as List? ?? [])) {
+        await into(assets).insert(Asset.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['books'] as List? ?? [])) {
+        await into(books).insert(Book.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['bookNotes'] as List? ?? [])) {
+        await into(bookNotes)
+            .insert(BookNote.fromJson(item as Map<String, dynamic>));
+      }
+    });
+  }
+}

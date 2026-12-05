@@ -17,6 +17,8 @@ class CognitiveStorageApp extends ConsumerWidget {
       scrollBehavior: const AppleScrollBehavior(),
       theme: AppTheme.lightTheme(),
       darkTheme: AppTheme.darkTheme(),
+      highContrastTheme: AppTheme.highContrastLightTheme(),
+      highContrastDarkTheme: AppTheme.highContrastDarkTheme(),
       themeMode: themeMode,
       home: const AppShell(),
     );

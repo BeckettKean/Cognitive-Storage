@@ -125,81 +125,132 @@ class _AppShellState extends ConsumerState<AppShell> {
                   );
                 }
 
-                // Mobile: Full-bleed page under translucent frosted top bar
-                // + iOS Glass Brain Hold-and-Slide 3x2 Navigation Overlay.
-                final topSafe = MediaQuery.paddingOf(context).top;
-                const barContentHeight = 50.0;
+                // Mobile: Full-bleed content scrolling underneath floating iOS 26
+                // Liquid Glass top controls + Scroll Edge Effect + Brain Glass Menu.
+                final mq = MediaQuery.of(context);
+                final topSafe = mq.padding.top;
+                final bottomSafe = mq.padding.bottom;
+                const barContentHeight = 56.0;
                 final totalHeaderHeight = topSafe + barContentHeight;
 
                 return Scaffold(
                   body: Stack(
                     children: [
-                      // Page body with exact Dynamic Island + header clearance
-                      // (leaves full scrollability inside every page, zero clipping)
+                      // Full-bleed scrollable page body: passes exact safe clearance via
+                      // MediaQuery so content starts below the header at rest, then scrolls
+                      // smoothly underneath both the top and bottom Liquid Glass layers.
                       Positioned.fill(
-                        child: Padding(
-                          padding: EdgeInsets.only(top: totalHeaderHeight),
+                        child: MediaQuery(
+                          data: mq.copyWith(
+                            padding: mq.padding.copyWith(
+                              top: totalHeaderHeight,
+                              bottom: bottomSafe + 92,
+                            ),
+                          ),
                           child: body,
                         ),
                       ),
 
-                      // Frosted glass top bar
+                      // Top Scroll Edge Effect (soft fade where scrolled content meets glass)
                       Positioned(
                         top: 0,
                         left: 0,
                         right: 0,
-                        height: totalHeaderHeight,
-                        child: AppleFrostedGlass(
-                          border: Border(
-                            bottom: BorderSide(color: p.border, width: 1),
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              top: topSafe,
-                              left: 20,
-                              right: 12,
-                            ),
-                            child: Row(
-                              children: [
-                                Text(
-                                  _navItems[activeTab].label,
-                                  style: const TextStyle(
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: -0.45,
-                                  ),
-                                ),
-                                const Spacer(),
-                                AppleTapScale(
-                                  onTap: () => showGlobalSearchDialog(context),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(8),
-                                    child: Icon(
-                                      LucideIcons.search,
-                                      size: 19,
-                                      color: p.textPrimary,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 2),
-                                AppleTapScale(
-                                  onTap: () => showSettingsDialog(context),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(8),
-                                    child: Icon(
-                                      LucideIcons.slidersHorizontal,
-                                      size: 19,
-                                      color: p.textPrimary,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                        child: AppleScrollEdgeFade(
+                          height: totalHeaderHeight + 20,
+                          fromTop: true,
                         ),
                       ),
 
-                      // iOS Glass Brain Button + 3x2 Hold-Drag-Release Menu
+                      // Floating iOS 26 Liquid Glass Header Controls (Title Pill + Action Group)
+                      Positioned(
+                        top: topSafe + 6,
+                        left: 16,
+                        right: 16,
+                        child: Row(
+                          children: [
+                            AppleLiquidGlass(
+                              variant: LiquidGlassVariant.regular,
+                              borderRadius: 22,
+                              useSquircle: false,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 9,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    _navItems[activeTab].icon,
+                                    size: 17,
+                                    color: p.textPrimary,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    _navItems[activeTab].label,
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.4,
+                                      color: p.textPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Spacer(),
+                            AppleLiquidGlass(
+                              variant: LiquidGlassVariant.regular,
+                              borderRadius: 22,
+                              useSquircle: false,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  AppleTapScale(
+                                    semanticsLabel: '全局搜索',
+                                    pressedScale: 0.92,
+                                    onTap: () => showGlobalSearchDialog(context),
+                                    child: SizedBox(
+                                      width: 44,
+                                      height: 44,
+                                      child: Center(
+                                        child: Icon(
+                                          LucideIcons.search,
+                                          size: 19,
+                                          color: p.textPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 1,
+                                    height: 20,
+                                    color: p.borderStrong.withValues(alpha: 0.5),
+                                  ),
+                                  AppleTapScale(
+                                    semanticsLabel: '偏好设置',
+                                    pressedScale: 0.92,
+                                    onTap: () => showSettingsDialog(context),
+                                    child: SizedBox(
+                                      width: 44,
+                                      height: 44,
+                                      child: Center(
+                                        child: Icon(
+                                          LucideIcons.slidersHorizontal,
+                                          size: 19,
+                                          color: p.textPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // iOS 26 Liquid Glass Brain Trigger + 3x2 Hold-Drag-Release Menu
                       Positioned.fill(
                         child: BrainGlassNavigationOverlay(
                           items: _navItems,
@@ -324,7 +375,7 @@ class _MacSidebar extends ConsumerWidget {
                     Text(
                       'Ctrl K',
                       style: context.monoStyle.copyWith(
-                        fontSize: 10.5,
+                        fontSize: 11,
                         color: p.textMuted,
                       ),
                     ),
@@ -358,9 +409,13 @@ class _MacSidebar extends ConsumerWidget {
                   padding: const EdgeInsets.only(bottom: 3),
                   child: AppleTapScale(
                     pressedScale: 0.97,
+                    semanticsLabel: '${item.label}，共 ${counts[index]} 条',
+                    semanticsSelected: selected,
                     onTap: () => onSelect(index),
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 140),
+                      duration: context.reduceMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 140),
                       height: 40,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: ShapeDecoration(

@@ -330,126 +330,151 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
     final displayHits = q.isEmpty ? hits.take(10).toList() : hits;
 
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 48),
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640, maxHeight: 540),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
-              child: Row(
-                children: [
-                  Icon(LucideIcons.search, color: p.textSecondary, size: 19),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextField(
-                      controller: _controller,
-                      autofocus: true,
-                      onChanged: (v) => setState(() => _query = v),
-                      style: const TextStyle(fontSize: 15.5),
-                      decoration: const InputDecoration(
-                        hintText: '搜索笔记、人脉、衣柜、生物、资产、藏书…',
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        filled: false,
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                  ),
-                  ArchiveCodeTag(code: '${displayHits.length} 项'),
-                  const SizedBox(width: 6),
-                  IconButton(
-                    icon: const Icon(LucideIcons.x, size: 18),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-            ),
-            Divider(height: 1, color: p.border),
-            Flexible(
-              child: displayHits.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.all(36),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(LucideIcons.search,
-                              size: 28, color: p.textMuted),
-                          const SizedBox(height: 10),
-                          Text(
-                            '未找到匹配的记录',
-                            style: TextStyle(color: p.textSecondary),
+        child: AppleLiquidGlass(
+          variant: LiquidGlassVariant.regular,
+          sigma: 30,
+          borderRadius: 24,
+          useSquircle: true,
+          borderWidth: 1.1,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 14, 10, 10),
+                  child: Row(
+                    children: [
+                      Icon(LucideIcons.search, color: p.textSecondary, size: 19),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextField(
+                          controller: _controller,
+                          autofocus: true,
+                          onChanged: (v) => setState(() => _query = v),
+                          style: const TextStyle(fontSize: 15.5),
+                          decoration: const InputDecoration(
+                            hintText: '搜索笔记、人脉、衣柜、生物、资产、藏书…',
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: EdgeInsets.zero,
                           ),
-                        ],
+                        ),
                       ),
-                    )
-                  : ListView.separated(
-                      shrinkWrap: true,
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      itemCount: displayHits.length,
-                      separatorBuilder: (_, _) =>
-                          Divider(height: 1, indent: 62, color: p.border),
-                      itemBuilder: (context, index) {
-                        final hit = displayHits[index];
-                        return ListTile(
-                          onTap: hit.onOpen,
-                          dense: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 18, vertical: 2),
-                          leading: Container(
-                            width: 34,
-                            height: 34,
-                            decoration: ShapeDecoration(
-                              color: p.surfaceElevated,
-                              shape: ContinuousRectangleBorder(
-                                borderRadius: BorderRadius.circular(18),
-                                side: BorderSide(color: p.border, width: 1),
-                              ),
+                      ArchiveCodeTag(code: '${displayHits.length} 项'),
+                      const SizedBox(width: 4),
+                      AppleTapScale(
+                        semanticsLabel: '关闭搜索',
+                        pressedScale: 0.9,
+                        onTap: () => Navigator.of(context).pop(),
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Center(
+                            child: Icon(
+                              LucideIcons.x,
+                              size: 18,
+                              color: p.textSecondary,
                             ),
-                            child: Icon(hit.icon,
-                                size: 16, color: p.textPrimary),
                           ),
-                          title: Row(
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Divider(height: 1, color: p.border),
+                Flexible(
+                  child: displayHits.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.all(36),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Flexible(
+                              Icon(LucideIcons.search,
+                                  size: 28, color: p.textMuted),
+                              const SizedBox(height: 10),
+                              Text(
+                                '未找到匹配的记录',
+                                style: TextStyle(color: p.textSecondary),
+                              ),
+                            ],
+                          ),
+                        )
+                      : ListView.separated(
+                          shrinkWrap: true,
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          itemCount: displayHits.length,
+                          separatorBuilder: (_, _) =>
+                              Divider(height: 1, indent: 62, color: p.border),
+                          itemBuilder: (context, index) {
+                            final hit = displayHits[index];
+                            return ListTile(
+                              onTap: hit.onOpen,
+                              minTileHeight: 52,
+                              contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 18, vertical: 2),
+                              leading: Container(
+                                width: 34,
+                                height: 34,
+                                decoration: ShapeDecoration(
+                                  color: p.surfaceElevated,
+                                  shape: ContinuousRectangleBorder(
+                                    borderRadius: BorderRadius.circular(18),
+                                    side: BorderSide(color: p.border, width: 1),
+                                  ),
+                                ),
+                                child: Icon(hit.icon,
+                                    size: 16, color: p.textPrimary),
+                              ),
+                              title: Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      hit.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  ArchiveCodeTag(code: hit.moduleCode),
+                                ],
+                              ),
+                              subtitle: Padding(
+                                padding: const EdgeInsets.only(top: 2),
                                 child: Text(
-                                  hit.title,
+                                  '${hit.moduleLabel} · ${hit.snippet}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 13.5,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: p.textSecondary,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              ArchiveCodeTag(code: hit.moduleCode),
-                            ],
-                          ),
-                          subtitle: Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(
-                              '${hit.moduleLabel} · ${hit.snippet}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: p.textSecondary,
+                              trailing: Icon(
+                                LucideIcons.chevronRight,
+                                size: 15,
+                                color: p.textMuted,
                               ),
-                            ),
-                          ),
-                          trailing: Icon(
-                            LucideIcons.chevronRight,
-                            size: 15,
-                            color: p.textMuted,
-                          ),
-                        );
-                      },
-                    ),
+                            );
+                          },
+                        ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

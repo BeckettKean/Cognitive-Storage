@@ -206,6 +206,7 @@ class _NotesListPane extends StatelessWidget {
     final p = context.palette;
     final dateFmt = DateFormat('M月d日');
     final isDesktop = MediaQuery.sizeOf(context).width >= 860;
+    final topInset = isDesktop ? 0.0 : MediaQuery.paddingOf(context).top;
     final hPad = isDesktop ? 16.0 : 20.0;
 
     return CustomScrollView(
@@ -214,7 +215,7 @@ class _NotesListPane extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               hPad,
-              isDesktop ? 22 : 14,
+              isDesktop ? 22 : topInset + 10,
               hPad,
               12,
             ),

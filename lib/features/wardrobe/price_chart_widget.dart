@@ -229,7 +229,7 @@ class _SmoothPricePainter extends CustomPainter {
         text: TextSpan(
           text: points[i].price.toStringAsFixed(0),
           style: TextStyle(
-            fontSize: 10.5,
+            fontSize: 11,
             color: palette.textSecondary,
             fontWeight: FontWeight.w600,
           ),

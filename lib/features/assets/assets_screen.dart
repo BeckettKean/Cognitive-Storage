@@ -31,10 +31,11 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
     required int assetsCount,
     required int booksCount,
   }) {
+    final topInset = isDesktop ? 0.0 : MediaQuery.paddingOf(context).top;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         isDesktop ? 24 : 20,
-        isDesktop ? 22 : 14,
+        isDesktop ? 22 : topInset + 10,
         isDesktop ? 24 : 20,
         14,
       ),
@@ -392,23 +393,24 @@ class _AssetsLedgerView extends ConsumerWidget {
                                       Positioned(
                                         right: 10,
                                         top: 10,
-                                        child: Container(
+                                        child: AppleLiquidGlass(
+                                          variant: LiquidGlassVariant.clear,
+                                          darkMediaScrim:
+                                              asset.imageData != null,
+                                          borderRadius: 999,
+                                          useSquircle: false,
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 8, vertical: 3),
-                                          decoration: BoxDecoration(
-                                            color:
-                                                p.surface.withValues(alpha: 0.9),
-                                            borderRadius:
-                                                BorderRadius.circular(999),
-                                          ),
+                                              horizontal: 9, vertical: 4),
                                           child: Text(
                                             '保值 ${ratio.toStringAsFixed(0)}%',
                                             style: context.monoStyle.copyWith(
-                                              fontSize: 10.5,
+                                              fontSize: 11,
                                               fontWeight: FontWeight.w700,
-                                              color: ratio >= 65
-                                                  ? p.toneAlly
-                                                  : p.toneCaution,
+                                              color: asset.imageData != null
+                                                  ? Colors.white
+                                                  : (ratio >= 65
+                                                      ? p.toneAlly
+                                                      : p.toneCaution),
                                             ),
                                           ),
                                         ),

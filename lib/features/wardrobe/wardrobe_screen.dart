@@ -83,6 +83,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
         return LayoutBuilder(
           builder: (context, constraints) {
             final isSplit = constraints.maxWidth >= 860;
+            final topInset = isSplit ? 0.0 : MediaQuery.paddingOf(context).top;
             final hPad = isSplit ? 18.0 : 20.0;
 
             final galleryPane = CustomScrollView(
@@ -91,7 +92,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(
                       hPad,
-                      isSplit ? 22 : 14,
+                      isSplit ? 22 : topInset + 10,
                       hPad,
                       12,
                     ),
@@ -316,21 +317,25 @@ class _WardrobeCard extends StatelessWidget {
                     Positioned(
                       right: 10,
                       top: 10,
-                      child: Container(
+                      child: AppleLiquidGlass(
+                        variant: LiquidGlassVariant.clear,
+                        darkMediaScrim: item.imageData != null,
+                        borderRadius: 999,
+                        useSquircle: false,
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: p.surface.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
+                            horizontal: 9, vertical: 4),
                         child: Text(
                           '${deltaPct >= 0 ? "+" : ""}${deltaPct.toStringAsFixed(1)}%',
                           style: context.monoStyle.copyWith(
-                            fontSize: 10.5,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: deltaPct > 0
-                                ? p.toneConflict
-                                : (deltaPct < 0 ? p.toneAlly : p.textSecondary),
+                            color: item.imageData != null
+                                ? Colors.white
+                                : (deltaPct > 0
+                                    ? p.toneConflict
+                                    : (deltaPct < 0
+                                        ? p.toneAlly
+                                        : p.textSecondary)),
                           ),
                         ),
                       ),

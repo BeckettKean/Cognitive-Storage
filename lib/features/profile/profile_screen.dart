@@ -30,6 +30,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final memories = ref.watch(memoriesStreamProvider).value ?? const [];
     final stageMap = {for (final s in stages) s.id: s};
     final isDesktop = MediaQuery.sizeOf(context).width >= 860;
+    final topInset = isDesktop ? 0.0 : MediaQuery.paddingOf(context).top;
 
     final String actionTooltip = switch (_sectionIndex) {
       0 => '新增 Feature',
@@ -50,9 +51,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         isDesktop ? 28 : 20,
-        isDesktop ? 24 : 16,
+        isDesktop ? 24 : topInset + 10,
         isDesktop ? 28 : 20,
-        isDesktop ? 52 : 110,
+        isDesktop ? 52 : 114,
       ),
       child: Center(
         child: ConstrainedBox(
@@ -177,25 +178,32 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Tooltip(
                     message: actionTooltip,
                     child: AppleTapScale(
+                      semanticsLabel: actionTooltip,
                       pressedScale: 0.92,
                       onTap: handleAddAction,
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        decoration: ShapeDecoration(
-                          color: p.primaryAction,
-                          shape: ContinuousRectangleBorder(
-                            borderRadius: BorderRadius.circular(22),
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Center(
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: ShapeDecoration(
+                              color: p.primaryAction,
+                              shape: ContinuousRectangleBorder(
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                            ),
+                            child: Icon(
+                              LucideIcons.penLine,
+                              size: 17,
+                              color: p.onPrimaryAction,
+                            ),
                           ),
-                        ),
-                        child: Icon(
-                          LucideIcons.penLine,
-                          size: 17,
-                          color: p.onPrimaryAction,
                         ),
                       ),
                     ),

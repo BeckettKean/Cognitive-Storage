@@ -59,13 +59,14 @@ class _BioScreenState extends ConsumerState<BioScreen> {
     );
 
     final isDesktop = MediaQuery.sizeOf(context).width >= 860;
+    final topInset = isDesktop ? 0.0 : MediaQuery.paddingOf(context).top;
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         isDesktop ? 28 : 20,
-        isDesktop ? 24 : 14,
+        isDesktop ? 24 : topInset + 10,
         isDesktop ? 28 : 20,
-        isDesktop ? 52 : 110,
+        isDesktop ? 52 : 114,
       ),
       child: Center(
         child: ConstrainedBox(

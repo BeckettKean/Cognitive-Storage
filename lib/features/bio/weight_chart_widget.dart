@@ -215,7 +215,7 @@ class _SmoothWeightPainter extends CustomPainter {
         text: TextSpan(
           text: points[i].weightKg.toStringAsFixed(1),
           style: TextStyle(
-            fontSize: 10.5,
+            fontSize: 11,
             color: palette.textSecondary,
             fontWeight: FontWeight.w600,
           ),

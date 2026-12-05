@@ -325,6 +325,22 @@ void main() {
     expect(find.text('剩余清醒时间'), findsOneWidget);
     expect(find.byIcon(LucideIcons.brain), findsOneWidget);
 
+    // Open mobile Liquid Glass Settings sheet & verify Grabber + System appearance
+    await tester.tap(find.byIcon(LucideIcons.slidersHorizontal));
+    await tester.pumpAndSettle();
+    expect(find.text('偏好设置'), findsOneWidget);
+    expect(find.text('跟随系统'), findsOneWidget);
+    expect(find.text('完成'), findsOneWidget);
+    await tester.tap(find.text('完成'));
+    await tester.pumpAndSettle();
+
+    // Open mobile Liquid Glass Global Search palette
+    await tester.tap(find.byIcon(LucideIcons.search).first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('搜索笔记'), findsOneWidget);
+    await tester.tap(find.byIcon(LucideIcons.x).last);
+    await tester.pumpAndSettle();
+
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });

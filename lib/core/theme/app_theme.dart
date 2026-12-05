@@ -125,7 +125,7 @@ class CognitivePalette extends ThemeExtension<CognitivePalette> {
           ),
         ];
 
-  /// Pure White Canvas + #F5F5F7 Surface + #111111 Primary Action + 1px 6% hairline
+  /// Pure White Canvas + #F5F5F7 Surface + #111111 Primary Action + WCAG AA contrast
   static const light = CognitivePalette(
     isDark: false,
     canvas: Color(0xFFFFFFFF),
@@ -133,22 +133,45 @@ class CognitivePalette extends ThemeExtension<CognitivePalette> {
     surface: Color(0xFFFFFFFF),
     surfaceElevated: Color(0xFFF5F5F7),
     border: Color(0x0F000000), // Colors.black.withValues(alpha: 0.06)
-    borderStrong: Color(0x1C000000),
+    borderStrong: Color(0x1F000000),
     primaryAction: Color(0xFF111111),
     onPrimaryAction: Color(0xFFFFFFFF),
     accentGold: Color(0xFF007AFF),
     accentCobalt: Color(0xFF5856D6),
-    textPrimary: Color(0xFF111111),
-    textSecondary: Color(0xFF66666B),
-    textMuted: Color(0xFF9A9AA0),
-    toneAlly: Color(0xFF16A34A),
-    toneMutual: Color(0xFF007AFF),
-    toneNeutral: Color(0xFF71717A),
-    toneCaution: Color(0xFFD97706),
-    toneConflict: Color(0xFFDC2626),
+    textPrimary: Color(0xFF111111), // 18.8:1 on white
+    textSecondary: Color(0xFF525257), // 7.8:1 on white (WCAG AAA)
+    textMuted: Color(0xFF6E6E73), // 5.0:1 on white, 4.6:1 on #F5F5F7 (WCAG AA)
+    toneAlly: Color(0xFF15803D),
+    toneMutual: Color(0xFF0066CC),
+    toneNeutral: Color(0xFF5E5E66),
+    toneCaution: Color(0xFFB45309),
+    toneConflict: Color(0xFFC81E1E),
   );
 
-  /// #0A0A0A Deep Canvas + #161618 Cards + #FFFFFF Primary Action
+  /// Light High-Contrast variant (Increase Contrast / Reduce Transparency)
+  static const lightHighContrast = CognitivePalette(
+    isDark: false,
+    canvas: Color(0xFFFFFFFF),
+    sidebar: Color(0xFFEEEEF2),
+    surface: Color(0xFFFFFFFF),
+    surfaceElevated: Color(0xFFEEEEF2),
+    border: Color(0x38000000),
+    borderStrong: Color(0x66000000),
+    primaryAction: Color(0xFF000000),
+    onPrimaryAction: Color(0xFFFFFFFF),
+    accentGold: Color(0xFF0040DD),
+    accentCobalt: Color(0xFF3634A3),
+    textPrimary: Color(0xFF000000),
+    textSecondary: Color(0xFF333338),
+    textMuted: Color(0xFF4A4A50),
+    toneAlly: Color(0xFF14532D),
+    toneMutual: Color(0xFF0040DD),
+    toneNeutral: Color(0xFF3F3F46),
+    toneCaution: Color(0xFF92400E),
+    toneConflict: Color(0xFF991B1B),
+  );
+
+  /// #0A0A0A Deep Canvas + #161618 Cards + #FFFFFF Primary Action + WCAG AA contrast
   static const dark = CognitivePalette(
     isDark: true,
     canvas: Color(0xFF0A0A0A),
@@ -156,19 +179,42 @@ class CognitivePalette extends ThemeExtension<CognitivePalette> {
     surface: Color(0xFF161618),
     surfaceElevated: Color(0xFF202024),
     border: Color(0x14FFFFFF), // 8% white 1px hairline
-    borderStrong: Color(0x24FFFFFF),
+    borderStrong: Color(0x29FFFFFF),
     primaryAction: Color(0xFFFFFFFF),
     onPrimaryAction: Color(0xFF111111),
     accentGold: Color(0xFF0A84FF),
-    accentCobalt: Color(0xFF6E6BF0),
-    textPrimary: Color(0xFFF5F5F7),
-    textSecondary: Color(0xFFA1A1AA),
-    textMuted: Color(0xFF6B6B73),
-    toneAlly: Color(0xFF22C55E),
-    toneMutual: Color(0xFF3B82F6),
-    toneNeutral: Color(0xFF8E8E93),
-    toneCaution: Color(0xFFF59E0B),
-    toneConflict: Color(0xFFEF4444),
+    accentCobalt: Color(0xFF7D7AFF),
+    textPrimary: Color(0xFFF5F5F7), // 16.5:1 on #161618
+    textSecondary: Color(0xFFAEAEB2), // 8.4:1 on #161618 (Apple secondaryLabel)
+    textMuted: Color(0xFF8E8E93), // 5.4:1 on #161618 (Apple systemGray)
+    toneAlly: Color(0xFF30D158),
+    toneMutual: Color(0xFF409CFF),
+    toneNeutral: Color(0xFF98989D),
+    toneCaution: Color(0xFFFFB340),
+    toneConflict: Color(0xFFFF6961),
+  );
+
+  /// Dark High-Contrast variant (Increase Contrast / Reduce Transparency)
+  static const darkHighContrast = CognitivePalette(
+    isDark: true,
+    canvas: Color(0xFF000000),
+    sidebar: Color(0xFF0D0D0F),
+    surface: Color(0xFF141416),
+    surfaceElevated: Color(0xFF222226),
+    border: Color(0x3DFFFFFF),
+    borderStrong: Color(0x70FFFFFF),
+    primaryAction: Color(0xFFFFFFFF),
+    onPrimaryAction: Color(0xFF000000),
+    accentGold: Color(0xFF409CFF),
+    accentCobalt: Color(0xFF9E9BFF),
+    textPrimary: Color(0xFFFFFFFF),
+    textSecondary: Color(0xFFD1D1D6),
+    textMuted: Color(0xFFAEAEB2),
+    toneAlly: Color(0xFF30D158),
+    toneMutual: Color(0xFF64B5F6),
+    toneNeutral: Color(0xFFC7C7CC),
+    toneCaution: Color(0xFFFFD426),
+    toneConflict: Color(0xFFFF8A80),
   );
 
   @override
@@ -247,6 +293,10 @@ extension CognitiveThemeContext on BuildContext {
   CognitivePalette get palette =>
       Theme.of(this).extension<CognitivePalette>() ?? CognitivePalette.light;
 
+  /// Apple HIG accessibility cues (Flutter maps Reduce Transparency to highContrast)
+  bool get reduceTransparency => MediaQuery.highContrastOf(this);
+  bool get reduceMotion => MediaQuery.disableAnimationsOf(this);
+
   /// Inter + PingFang SC tabular-aligned numeric typography
   TextStyle get monoStyle => TextStyle(
         fontFamily: GoogleFonts.inter().fontFamily,
@@ -278,6 +328,12 @@ class AppTheme {
       _build(Brightness.light, CognitivePalette.light);
 
   static ThemeData darkTheme() => _build(Brightness.dark, CognitivePalette.dark);
+
+  static ThemeData highContrastLightTheme() =>
+      _build(Brightness.light, CognitivePalette.lightHighContrast);
+
+  static ThemeData highContrastDarkTheme() =>
+      _build(Brightness.dark, CognitivePalette.darkHighContrast);
 
   static ThemeData _build(Brightness brightness, CognitivePalette p) {
     final isDark = brightness == Brightness.dark;
@@ -355,13 +411,13 @@ class AppTheme {
           color: p.textPrimary,
         ),
         bodyMedium: interBase.bodyMedium?.copyWith(
-          fontSize: 14.5,
+          fontSize: 15,
           height: 1.55,
-          letterSpacing: -0.1,
+          letterSpacing: -0.12,
           color: p.textPrimary,
         ),
         bodySmall: interBase.bodySmall?.copyWith(
-          fontSize: 12.5,
+          fontSize: 13,
           height: 1.5,
           color: p.textSecondary,
         ),

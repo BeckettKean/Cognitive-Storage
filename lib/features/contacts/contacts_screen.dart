@@ -72,10 +72,11 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
         }
 
         final isDesktop = MediaQuery.sizeOf(context).width >= 860;
+        final topInset = isDesktop ? 0.0 : MediaQuery.paddingOf(context).top;
         final headerBar = Padding(
           padding: EdgeInsets.fromLTRB(
             isDesktop ? 24 : 20,
-            isDesktop ? 22 : 14,
+            isDesktop ? 22 : topInset + 10,
             isDesktop ? 24 : 20,
             14,
           ),

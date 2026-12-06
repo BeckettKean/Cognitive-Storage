@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -22,7 +23,45 @@ enum InterestTone {
   }
 }
 
-/// Global iOS/macOS elastic bouncing scroll behavior (also enables smooth mouse drag)
+/// Authentic Apple spring motion curves & durations (`motion.md`).
+/// Fast initial velocity + critically damped settle, zero cartoonish overshoot.
+class AppleMotion {
+  AppleMotion._();
+
+  static const Curve spring = Cubic(0.22, 1.0, 0.36, 1.0);
+  static const Curve snappySpring = Cubic(0.18, 1.0, 0.32, 1.0);
+  static const Curve gentle = Curves.easeOutCubic;
+
+  static const Duration tap = Duration(milliseconds: 90);
+  static const Duration fast = Duration(milliseconds: 180);
+  static const Duration medium = Duration(milliseconds: 280);
+  static const Duration sheet = Duration(milliseconds: 340);
+}
+
+/// Calibrated Apple iOS 26 concentric shapes & continuous-corner geometry.
+class AppleShapes {
+  AppleShapes._();
+
+  static ContinuousRectangleBorder squircle(
+    double radius, {
+    BorderSide side = BorderSide.none,
+  }) {
+    return ContinuousRectangleBorder(
+      borderRadius: BorderRadius.circular(radius * 1.25),
+      side: side,
+    );
+  }
+
+  static StadiumBorder capsule({BorderSide side = BorderSide.none}) {
+    return StadiumBorder(side: side);
+  }
+
+  static CircleBorder circle({BorderSide side = BorderSide.none}) {
+    return CircleBorder(side: side);
+  }
+}
+
+/// Global iOS/macOS elastic bouncing scroll behavior (also supports smooth mouse/trackpad drag)
 class AppleScrollBehavior extends MaterialScrollBehavior {
   const AppleScrollBehavior();
 
@@ -42,7 +81,10 @@ class AppleScrollBehavior extends MaterialScrollBehavior {
       };
 }
 
-/// High-contrast minimalist neutral palette (Apple / Linear / Vercel inspired)
+/// Authentic Apple iOS 26 Semantic Color Tokens (`color.md` & `dark-mode.md`).
+/// Uses Apple's two-tier Grouped System Background hierarchy (`#F2F2F7`/`#FFFFFF` light,
+/// `#000000`/`#1C1C1E` dark) + vibrant Apple System Blue accent (`#007AFF`/`#0A84FF`)
+/// instead of heavy solid black/white bricks.
 @immutable
 class CognitivePalette extends ThemeExtension<CognitivePalette> {
   const CognitivePalette({
@@ -51,6 +93,9 @@ class CognitivePalette extends ThemeExtension<CognitivePalette> {
     required this.sidebar,
     required this.surface,
     required this.surfaceElevated,
+    required this.sheetBackground,
+    required this.fill,
+    required this.fillSecondary,
     required this.border,
     required this.borderStrong,
     required this.primaryAction,
@@ -68,25 +113,46 @@ class CognitivePalette extends ThemeExtension<CognitivePalette> {
   });
 
   final bool isDark;
+
+  /// Apple `systemGroupedBackground` (`#F2F2F7` light / `#000000` dark)
   final Color canvas;
+
+  /// Sidebar background
   final Color sidebar;
+
+  /// Apple `secondarySystemGroupedBackground` (`#FFFFFF` light / `#1C1C1E` dark)
   final Color surface;
+
+  /// Apple `tertiarySystemGroupedBackground` (`#F2F2F7` light / `#2C2C2E` dark)
   final Color surfaceElevated;
+
+  /// Elevated modal sheet canvas (`#F2F2F7` light / `#1C1C1E` dark)
+  final Color sheetBackground;
+
+  /// Apple translucent `systemFill` (`rgba(118,118,128,0.12)` light / `0.24` dark)
+  final Color fill;
+
+  /// Apple `secondarySystemFill`
+  final Color fillSecondary;
+
+  /// Authentic `0.5px` iOS separator hairline
   final Color border;
   final Color borderStrong;
 
-  /// High-contrast primary button fill (#111111 in Light, #FFFFFF in Dark)
+  /// Apple System Accent (`#007AFF` light / `#0A84FF` dark) — used sparingly per `branding.md`
   final Color primaryAction;
   final Color onPrimaryAction;
 
-  /// Subtle semantic accent (Apple Blue)
+  /// Primary semantic accent (Apple Blue)
   final Color accentGold;
 
   /// Secondary semantic accent (Apple Indigo)
   final Color accentCobalt;
+
   final Color textPrimary;
   final Color textSecondary;
   final Color textMuted;
+
   final Color toneAlly;
   final Color toneMutual;
   final Color toneNeutral;
@@ -108,113 +174,119 @@ class CognitivePalette extends ThemeExtension<CognitivePalette> {
     }
   }
 
-  /// Wide low-opacity diffused ambient shadow (zero heavy Material elevation)
+  /// Whisper-soft ambient card separation (zero Material elevation)
   List<BoxShadow> get cardShadow => isDark
-      ? [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.36),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ]
+      ? const []
       : [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 24,
-            offset: const Offset(0, 6),
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
           ),
         ];
 
-  /// Pure White Canvas + #F5F5F7 Surface + #111111 Primary Action + WCAG AA contrast
+  /// Apple iOS 26 Light Appearance (`systemGroupedBackground` + pure white grouped cards)
   static const light = CognitivePalette(
     isDark: false,
-    canvas: Color(0xFFFFFFFF),
-    sidebar: Color(0xFFF5F5F7),
+    canvas: Color(0xFFF2F2F7),
+    sidebar: Color(0xFFF2F2F7),
     surface: Color(0xFFFFFFFF),
-    surfaceElevated: Color(0xFFF5F5F7),
-    border: Color(0x0F000000), // Colors.black.withValues(alpha: 0.06)
-    borderStrong: Color(0x1F000000),
-    primaryAction: Color(0xFF111111),
+    surfaceElevated: Color(0xFFEBEBF0),
+    sheetBackground: Color(0xFFF2F2F7),
+    fill: Color(0x1F767680), // 12% iOS systemFill
+    fillSecondary: Color(0x14767680), // 8% iOS secondarySystemFill
+    border: Color(0x213C3C43), // 13% iOS separator
+    borderStrong: Color(0x383C3C43),
+    primaryAction: Color(0xFF007AFF), // Apple System Blue
     onPrimaryAction: Color(0xFFFFFFFF),
     accentGold: Color(0xFF007AFF),
     accentCobalt: Color(0xFF5856D6),
-    textPrimary: Color(0xFF111111), // 18.8:1 on white
-    textSecondary: Color(0xFF525257), // 7.8:1 on white (WCAG AAA)
-    textMuted: Color(0xFF6E6E73), // 5.0:1 on white, 4.6:1 on #F5F5F7 (WCAG AA)
-    toneAlly: Color(0xFF15803D),
-    toneMutual: Color(0xFF0066CC),
-    toneNeutral: Color(0xFF5E5E66),
-    toneCaution: Color(0xFFB45309),
-    toneConflict: Color(0xFFC81E1E),
+    textPrimary: Color(0xFF000000), // 21:1
+    textSecondary: Color(0xFF515158), // 7.9:1
+    textMuted: Color(0xFF6E6E73), // 5.0:1 (WCAG AA)
+    toneAlly: Color(0xFF248A3D), // Apple Accessible Green
+    toneMutual: Color(0xFF007AFF), // Apple Blue
+    toneNeutral: Color(0xFF636366), // Apple System Gray
+    toneCaution: Color(0xFFC93400), // Apple Accessible Orange
+    toneConflict: Color(0xFFD70015), // Apple Accessible Red
   );
 
-  /// Light High-Contrast variant (Increase Contrast / Reduce Transparency)
+  /// Apple iOS 26 Light High-Contrast
   static const lightHighContrast = CognitivePalette(
     isDark: false,
-    canvas: Color(0xFFFFFFFF),
-    sidebar: Color(0xFFEEEEF2),
+    canvas: Color(0xFFEEEEF3),
+    sidebar: Color(0xFFEEEEF3),
     surface: Color(0xFFFFFFFF),
-    surfaceElevated: Color(0xFFEEEEF2),
-    border: Color(0x38000000),
-    borderStrong: Color(0x66000000),
-    primaryAction: Color(0xFF000000),
+    surfaceElevated: Color(0xFFE5E5EA),
+    sheetBackground: Color(0xFFEEEEF3),
+    fill: Color(0x2E767680),
+    fillSecondary: Color(0x20767680),
+    border: Color(0x4D3C3C43),
+    borderStrong: Color(0x733C3C43),
+    primaryAction: Color(0xFF0040DD),
     onPrimaryAction: Color(0xFFFFFFFF),
     accentGold: Color(0xFF0040DD),
     accentCobalt: Color(0xFF3634A3),
     textPrimary: Color(0xFF000000),
-    textSecondary: Color(0xFF333338),
-    textMuted: Color(0xFF4A4A50),
+    textSecondary: Color(0xFF2C2C2E),
+    textMuted: Color(0xFF48484A),
     toneAlly: Color(0xFF14532D),
     toneMutual: Color(0xFF0040DD),
-    toneNeutral: Color(0xFF3F3F46),
-    toneCaution: Color(0xFF92400E),
-    toneConflict: Color(0xFF991B1B),
+    toneNeutral: Color(0xFF3A3A3C),
+    toneCaution: Color(0xFF9A3412),
+    toneConflict: Color(0xFFA6000F),
   );
 
-  /// #0A0A0A Deep Canvas + #161618 Cards + #FFFFFF Primary Action + WCAG AA contrast
+  /// Apple iOS 26 Dark Appearance (True OLED `#000000` + `#1C1C1E` grouped cards)
   static const dark = CognitivePalette(
     isDark: true,
-    canvas: Color(0xFF0A0A0A),
+    canvas: Color(0xFF000000),
     sidebar: Color(0xFF111113),
-    surface: Color(0xFF161618),
-    surfaceElevated: Color(0xFF202024),
-    border: Color(0x14FFFFFF), // 8% white 1px hairline
-    borderStrong: Color(0x29FFFFFF),
-    primaryAction: Color(0xFFFFFFFF),
-    onPrimaryAction: Color(0xFF111111),
+    surface: Color(0xFF1C1C1E),
+    surfaceElevated: Color(0xFF2C2C2E),
+    sheetBackground: Color(0xFF1C1C1E),
+    fill: Color(0x3D787880), // 24% iOS dark systemFill
+    fillSecondary: Color(0x29787880), // 16% iOS dark secondarySystemFill
+    border: Color(0x52545458), // iOS dark separator
+    borderStrong: Color(0x7A545458),
+    primaryAction: Color(0xFF0A84FF), // Apple System Blue Dark
+    onPrimaryAction: Color(0xFFFFFFFF),
     accentGold: Color(0xFF0A84FF),
-    accentCobalt: Color(0xFF7D7AFF),
-    textPrimary: Color(0xFFF5F5F7), // 16.5:1 on #161618
-    textSecondary: Color(0xFFAEAEB2), // 8.4:1 on #161618 (Apple secondaryLabel)
-    textMuted: Color(0xFF8E8E93), // 5.4:1 on #161618 (Apple systemGray)
-    toneAlly: Color(0xFF30D158),
-    toneMutual: Color(0xFF409CFF),
-    toneNeutral: Color(0xFF98989D),
-    toneCaution: Color(0xFFFFB340),
-    toneConflict: Color(0xFFFF6961),
+    accentCobalt: Color(0xFF5E5CE6),
+    textPrimary: Color(0xFFFFFFFF), // 16.9:1 on #1C1C1E
+    textSecondary: Color(0xFFAEAEB2), // 8.1:1
+    textMuted: Color(0xFF8E8E93), // 5.2:1 (WCAG AA)
+    toneAlly: Color(0xFF30D158), // Apple Dark Green
+    toneMutual: Color(0xFF0A84FF), // Apple Dark Blue
+    toneNeutral: Color(0xFF98989D), // Apple Dark Gray
+    toneCaution: Color(0xFFFF9F0A), // Apple Dark Orange
+    toneConflict: Color(0xFFFF453A), // Apple Dark Red
   );
 
-  /// Dark High-Contrast variant (Increase Contrast / Reduce Transparency)
+  /// Apple iOS 26 Dark High-Contrast
   static const darkHighContrast = CognitivePalette(
     isDark: true,
     canvas: Color(0xFF000000),
-    sidebar: Color(0xFF0D0D0F),
-    surface: Color(0xFF141416),
-    surfaceElevated: Color(0xFF222226),
-    border: Color(0x3DFFFFFF),
-    borderStrong: Color(0x70FFFFFF),
-    primaryAction: Color(0xFFFFFFFF),
+    sidebar: Color(0xFF0C0C0E),
+    surface: Color(0xFF1C1C1E),
+    surfaceElevated: Color(0xFF323236),
+    sheetBackground: Color(0xFF1C1C1E),
+    fill: Color(0x52787880),
+    fillSecondary: Color(0x3D787880),
+    border: Color(0x808E8E93),
+    borderStrong: Color(0xB3AEAEB2),
+    primaryAction: Color(0xFF409CFF),
     onPrimaryAction: Color(0xFF000000),
     accentGold: Color(0xFF409CFF),
-    accentCobalt: Color(0xFF9E9BFF),
+    accentCobalt: Color(0xFF7D7AFF),
     textPrimary: Color(0xFFFFFFFF),
-    textSecondary: Color(0xFFD1D1D6),
-    textMuted: Color(0xFFAEAEB2),
+    textSecondary: Color(0xFFE5E5EA),
+    textMuted: Color(0xFFC7C7CC),
     toneAlly: Color(0xFF30D158),
-    toneMutual: Color(0xFF64B5F6),
+    toneMutual: Color(0xFF409CFF),
     toneNeutral: Color(0xFFC7C7CC),
-    toneCaution: Color(0xFFFFD426),
-    toneConflict: Color(0xFFFF8A80),
+    toneCaution: Color(0xFFFFB340),
+    toneConflict: Color(0xFFFF6961),
   );
 
   @override
@@ -224,6 +296,9 @@ class CognitivePalette extends ThemeExtension<CognitivePalette> {
     Color? sidebar,
     Color? surface,
     Color? surfaceElevated,
+    Color? sheetBackground,
+    Color? fill,
+    Color? fillSecondary,
     Color? border,
     Color? borderStrong,
     Color? primaryAction,
@@ -245,6 +320,9 @@ class CognitivePalette extends ThemeExtension<CognitivePalette> {
       sidebar: sidebar ?? this.sidebar,
       surface: surface ?? this.surface,
       surfaceElevated: surfaceElevated ?? this.surfaceElevated,
+      sheetBackground: sheetBackground ?? this.sheetBackground,
+      fill: fill ?? this.fill,
+      fillSecondary: fillSecondary ?? this.fillSecondary,
       border: border ?? this.border,
       borderStrong: borderStrong ?? this.borderStrong,
       primaryAction: primaryAction ?? this.primaryAction,
@@ -271,6 +349,9 @@ class CognitivePalette extends ThemeExtension<CognitivePalette> {
       sidebar: Color.lerp(sidebar, other.sidebar, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       surfaceElevated: Color.lerp(surfaceElevated, other.surfaceElevated, t)!,
+      sheetBackground: Color.lerp(sheetBackground, other.sheetBackground, t)!,
+      fill: Color.lerp(fill, other.fill, t)!,
+      fillSecondary: Color.lerp(fillSecondary, other.fillSecondary, t)!,
       border: Color.lerp(border, other.border, t)!,
       borderStrong: Color.lerp(borderStrong, other.borderStrong, t)!,
       primaryAction: Color.lerp(primaryAction, other.primaryAction, t)!,
@@ -293,7 +374,6 @@ extension CognitiveThemeContext on BuildContext {
   CognitivePalette get palette =>
       Theme.of(this).extension<CognitivePalette>() ?? CognitivePalette.light;
 
-  /// Apple HIG accessibility cues (Flutter maps Reduce Transparency to highContrast)
   bool get reduceTransparency => MediaQuery.highContrastOf(this);
   bool get reduceMotion => MediaQuery.disableAnimationsOf(this);
 
@@ -306,7 +386,7 @@ extension CognitiveThemeContext on BuildContext {
           'Microsoft YaHei UI',
           'sans-serif',
         ],
-        fontSize: 12,
+        fontSize: 12.5,
         fontWeight: FontWeight.w500,
         letterSpacing: -0.15,
         color: palette.textSecondary,
@@ -371,171 +451,191 @@ class AppTheme {
       canvasColor: p.canvas,
       cardColor: p.surface,
       dividerColor: p.border,
-      // Completely remove Material Android ripple / splash
       splashFactory: NoSplash.splashFactory,
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
       hoverColor: p.textPrimary.withValues(alpha: 0.03),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
+        },
+      ),
+      cupertinoOverrideTheme: CupertinoThemeData(
+        brightness: brightness,
+        primaryColor: p.primaryAction,
+        scaffoldBackgroundColor: p.canvas,
+        barBackgroundColor: p.surface.withValues(alpha: 0.75),
+      ),
       extensions: [p],
+      // Authentic Apple iOS Dynamic Type hierarchy (`typography.md › Large (default)`)
       textTheme: interBase.copyWith(
         displaySmall: interBase.displaySmall?.copyWith(
-          fontSize: 28,
+          fontSize: 32,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.7,
-          height: 1.2,
+          letterSpacing: -0.8,
+          height: 1.18,
           color: p.textPrimary,
         ),
         headlineMedium: interBase.headlineMedium?.copyWith(
           fontSize: 22,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.55,
+          letterSpacing: -0.5,
           height: 1.25,
           color: p.textPrimary,
         ),
         titleLarge: interBase.titleLarge?.copyWith(
-          fontSize: 18.5,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.45,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.4,
           color: p.textPrimary,
         ),
         titleMedium: interBase.titleMedium?.copyWith(
-          fontSize: 15.5,
+          fontSize: 16.5,
           fontWeight: FontWeight.w600,
-          letterSpacing: -0.25,
+          letterSpacing: -0.3,
           color: p.textPrimary,
         ),
         titleSmall: interBase.titleSmall?.copyWith(
-          fontSize: 13.5,
+          fontSize: 14.5,
           fontWeight: FontWeight.w600,
-          letterSpacing: -0.15,
+          letterSpacing: -0.2,
           color: p.textPrimary,
         ),
         bodyMedium: interBase.bodyMedium?.copyWith(
-          fontSize: 15,
-          height: 1.55,
-          letterSpacing: -0.12,
+          fontSize: 15.5,
+          height: 1.5,
+          letterSpacing: -0.15,
           color: p.textPrimary,
         ),
         bodySmall: interBase.bodySmall?.copyWith(
           fontSize: 13,
-          height: 1.5,
+          height: 1.45,
           color: p.textSecondary,
         ),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: Colors.transparent,
+        backgroundColor: p.canvas,
         foregroundColor: p.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        centerTitle: true,
+        titleTextStyle: TextStyle(
+          fontFamily: interFamily,
+          fontFamilyFallback: _cjkFallback,
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.35,
+          color: p.textPrimary,
+        ),
       ),
       cardTheme: CardThemeData(
         color: p.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: ContinuousRectangleBorder(
-          borderRadius: BorderRadius.circular(36),
-          side: BorderSide(color: p.border, width: 1),
-        ),
+        shape: AppleShapes.squircle(18),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: p.surface,
+        backgroundColor: p.sheetBackground,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        shape: ContinuousRectangleBorder(
-          borderRadius: BorderRadius.circular(44),
-          side: BorderSide(color: p.borderStrong, width: 1),
-        ),
+        shape: AppleShapes.squircle(24),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: p.surfaceElevated,
+        fillColor: p.fill,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        hintStyle: TextStyle(color: p.textMuted, fontSize: 13.5),
-        labelStyle: TextStyle(color: p.textSecondary, fontSize: 13),
+        hintStyle: TextStyle(color: p.textMuted, fontSize: 15),
+        labelStyle: TextStyle(color: p.textSecondary, fontSize: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: p.border, width: 1),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: p.border, width: 1),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: p.primaryAction, width: 1.4),
+          borderSide: BorderSide(color: p.primaryAction, width: 1.5),
         ),
       ),
+      // Apple iOS Tinted / Prominent Buttons — NEVER harsh solid black/white bricks!
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: p.primaryAction,
-          foregroundColor: p.onPrimaryAction,
+          backgroundColor: p.primaryAction.withValues(alpha: isDark ? 0.22 : 0.12),
+          foregroundColor: p.primaryAction,
           elevation: 0,
           splashFactory: NoSplash.splashFactory,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-          shape: ContinuousRectangleBorder(
-            borderRadius: BorderRadius.circular(26),
-          ),
+          minimumSize: const Size(44, 38),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          shape: const StadiumBorder(),
           textStyle: const TextStyle(
             fontWeight: FontWeight.w600,
-            fontSize: 13.5,
+            fontSize: 14.5,
             letterSpacing: -0.2,
           ),
         ),
       ),
+      // Secondary actions use soft translucent system fill — NEVER bordered white stickers!
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: p.textPrimary,
-          backgroundColor: p.surface,
+          backgroundColor: p.fill,
           splashFactory: NoSplash.splashFactory,
-          side: BorderSide(color: p.borderStrong, width: 1),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          shape: ContinuousRectangleBorder(
-            borderRadius: BorderRadius.circular(26),
-          ),
+          minimumSize: const Size(44, 38),
+          side: BorderSide.none,
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+          shape: const StadiumBorder(),
           textStyle: const TextStyle(
             fontWeight: FontWeight.w500,
-            fontSize: 13,
-            letterSpacing: -0.1,
+            fontSize: 14,
+            letterSpacing: -0.15,
           ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: p.textPrimary,
+          foregroundColor: p.primaryAction,
           splashFactory: NoSplash.splashFactory,
+          minimumSize: const Size(44, 38),
+          shape: const StadiumBorder(),
           textStyle: const TextStyle(
             fontWeight: FontWeight.w600,
-            fontSize: 13.5,
-            letterSpacing: -0.1,
+            fontSize: 15,
+            letterSpacing: -0.2,
           ),
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
+          foregroundColor: p.primaryAction,
           splashFactory: NoSplash.splashFactory,
+          minimumSize: const Size(44, 44),
+          shape: const CircleBorder(),
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: p.surfaceElevated,
-        selectedColor: p.primaryAction,
-        side: BorderSide(color: p.border, width: 1),
+        backgroundColor: p.fill,
+        selectedColor: p.primaryAction.withValues(alpha: isDark ? 0.24 : 0.14),
+        side: BorderSide.none,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-        labelStyle: TextStyle(fontSize: 12.5, color: p.textSecondary),
-        shape: ContinuousRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        labelStyle: TextStyle(fontSize: 13.5, color: p.textSecondary),
+        shape: const StadiumBorder(),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: p.primaryAction,
-        contentTextStyle: TextStyle(color: p.onPrimaryAction, fontSize: 13.5),
+        backgroundColor: isDark ? const Color(0xFF2C2C2E) : const Color(0xFF1C1C1E),
+        contentTextStyle: const TextStyle(color: Colors.white, fontSize: 14),
         behavior: SnackBarBehavior.floating,
         elevation: 0,
-        shape: ContinuousRectangleBorder(
-          borderRadius: BorderRadius.circular(28),
-        ),
+        shape: const StadiumBorder(),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,7 +30,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
       ref.read(selectedWardrobeIdProvider.notifier).select(newId);
       if (openMobileDetail && mounted) {
         Navigator.of(context).push(
-          MaterialPageRoute(
+          CupertinoPageRoute(
             builder: (_) => _WardrobeDetailScaffold(itemId: newId),
           ),
         );
@@ -45,7 +46,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     final p = context.palette;
 
     return itemsAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const Center(child: CupertinoActivityIndicator(radius: 12)),
       error: (err, _) => Center(child: Text('加载衣柜失败：$err')),
       data: (items) {
         final priceByItem = <int, List<WardrobePriceHistoryData>>{};
@@ -87,47 +88,36 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
             final hPad = isSplit ? 18.0 : 20.0;
 
             final galleryPane = CustomScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(
                       hPad,
-                      isSplit ? 22 : topInset + 10,
+                      isSplit ? 22 : topInset + 6,
                       hPad,
-                      12,
+                      14,
                     ),
-                    child: Row(
-                      children: [
-                        if (isSplit) ...[
-                          Text('衣柜',
-                              style: Theme.of(context).textTheme.displaySmall),
-                          const SizedBox(width: 12),
-                        ],
-                        if (totalValuation > 0)
-                          ArchiveCodeTag(
-                            code: '估值 ¥${totalValuation.toStringAsFixed(0)}',
-                            accent: true,
-                          ),
-                        const Spacer(),
-                        FilledButton.icon(
-                          onPressed: () => _addItem(!isSplit),
-                          icon: const Icon(LucideIcons.plus, size: 16),
-                          label: const Text('录入单品'),
-                        ),
-                      ],
+                    child: AppleLargeTitleHeader(
+                      title: '衣柜',
+                      subtitle: totalValuation > 0
+                          ? '共 ${items.length} 件 · 估值 ¥${totalValuation.toStringAsFixed(0)}'
+                          : '共 ${items.length} 件单品',
+                      trailing: AppleGlassIconButton(
+                        icon: LucideIcons.plus,
+                        tooltip: '录入单品',
+                        iconColor: p.primaryAction,
+                        onTap: () => _addItem(!isSplit),
+                      ),
                     ),
                   ),
                 ),
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: hPad),
-                    child: TextField(
+                    child: AppleSearchField(
+                      hintText: '搜索衣物名称、面料或描述',
                       onChanged: (v) => setState(() => _search = v),
-                      decoration: const InputDecoration(
-                        hintText: '搜索衣物名称、面料或描述',
-                        prefixIcon: Icon(LucideIcons.search, size: 17),
-                        isDense: true,
-                      ),
                     ),
                   ),
                 ),
@@ -195,7 +185,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                                   .select(item.id);
                               if (!isSplit) {
                                 Navigator.of(context).push(
-                                  MaterialPageRoute(
+                                  CupertinoPageRoute(
                                     builder: (_) =>
                                         _WardrobeDetailScaffold(itemId: item.id),
                                   ),
@@ -280,8 +270,8 @@ class _WardrobeCard extends StatelessWidget {
         ? DateTime.now().difference(item.firstWornDate!).inDays
         : null;
 
-    final shape = ContinuousRectangleBorder(
-      borderRadius: BorderRadius.circular(38),
+    final shape = AppleShapes.squircle(
+      20,
       side: BorderSide(
         color: selected ? p.primaryAction : p.border,
         width: selected ? 1.5 : 1,
@@ -501,54 +491,38 @@ class _WardrobeDetailPanel extends ConsumerWidget {
                               ),
                               const SizedBox(height: 14),
                               Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
+                                spacing: 6,
+                                runSpacing: 6,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  OutlinedButton(
-                                    onPressed: () =>
+                                  AppleTintedButton(
+                                    label: '编辑单品',
+                                    compact: true,
+                                    onTap: () =>
                                         showWardrobeItemEditorDialog(
                                       context,
                                       ref,
                                       existing: item,
                                     ),
-                                    child: const Text('编辑单品'),
                                   ),
-                                  IconButton(
-                                    tooltip: '删除单品',
-                                    onPressed: () async {
-                                      final ok = await showDialog<bool>(
-                                        context: context,
-                                        builder: (ctx) => AlertDialog(
-                                          title: const Text('删除衣柜单品？'),
-                                          content: Text(
-                                            '确定删除「${item.name}」及其价格历史吗？',
-                                          ),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () =>
-                                                  Navigator.pop(ctx, false),
-                                              child: const Text('取消'),
-                                            ),
-                                            FilledButton(
-                                              style: FilledButton.styleFrom(
-                                                backgroundColor: p.toneConflict,
-                                              ),
-                                              onPressed: () =>
-                                                  Navigator.pop(ctx, true),
-                                              child: const Text('删除'),
-                                            ),
-                                          ],
-                                        ),
+                                  ApplePlainAction(
+                                    label: '删除',
+                                    color: p.toneConflict,
+                                    onTap: () async {
+                                      final ok = await showAppleConfirmDialog(
+                                        context,
+                                        title: '删除衣柜单品？',
+                                        content: '确定删除「${item.name}」及其价格历史吗？',
+                                        confirmLabel: '删除',
+                                        isDestructive: true,
                                       );
-                                      if (ok == true) {
+                                      if (ok) {
                                         await ref
                                             .read(databaseProvider)
                                             .deleteWardrobeItem(item.id);
                                         onDeleted();
                                       }
                                     },
-                                    icon: Icon(LucideIcons.trash2,
-                                        size: 19, color: p.textMuted),
                                   ),
                                 ],
                               ),
@@ -579,15 +553,16 @@ class _WardrobeDetailPanel extends ConsumerWidget {
               DossierSectionHeader(
                 code: '',
                 title: '价格浮动 (${prices.length})',
-                trailing: FilledButton.icon(
-                  onPressed: () => showAddPricePointDialog(
+                trailing: ApplePlainAction(
+                  icon: LucideIcons.plus,
+                  label: '记录价格',
+                  bold: true,
+                  onTap: () => showAddPricePointDialog(
                     context,
                     ref,
                     itemId: item.id,
                     itemName: item.name,
                   ),
-                  icon: const Icon(LucideIcons.plus, size: 16),
-                  label: const Text('记录价格'),
                 ),
               ),
               const SizedBox(height: 12),

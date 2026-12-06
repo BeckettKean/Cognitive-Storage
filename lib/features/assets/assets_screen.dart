@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -31,75 +32,84 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
     required int assetsCount,
     required int booksCount,
   }) {
+    final p = context.palette;
     final topInset = isDesktop ? 0.0 : MediaQuery.paddingOf(context).top;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         isDesktop ? 24 : 20,
-        isDesktop ? 22 : topInset + 10,
+        isDesktop ? 22 : topInset + 6,
         isDesktop ? 24 : 20,
-        14,
+        12,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 12,
-            runSpacing: 10,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            alignment: WrapAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (isDesktop) ...[
-                    Text('资产', style: Theme.of(context).textTheme.displaySmall),
-                    const SizedBox(width: 18),
-                  ],
-                  ArchiveSegmentedTabs<int>(
-                    compact: !isDesktop,
-                    items: [
-                      ArchiveTabItem(
-                        value: 0,
-                        label: '资产台账 ($assetsCount)',
+          AppleLargeTitleHeader(
+            title: '资产',
+            subtitle: subTab == 0
+                ? '共 $assetsCount 项资产记录'
+                : '共 $booksCount 本藏书',
+            trailing: subTab == 0
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppleGlassIconButton(
+                        icon: LucideIcons.folderCog,
+                        tooltip: '管理类型',
+                        onTap: () =>
+                            showManageAssetCategoriesDialog(context, ref),
                       ),
-                      ArchiveTabItem(
-                        value: 1,
-                        label: '藏书与笔记 ($booksCount)',
+                      const SizedBox(width: 4),
+                      AppleGlassIconButton(
+                        icon: LucideIcons.plus,
+                        tooltip: '录入资产',
+                        iconColor: p.primaryAction,
+                        onTap: () async {
+                          final id = await showAssetEditorDialog(
+                            context,
+                            ref,
+                            categories: categories,
+                          );
+                          if (id != null) {
+                            ref
+                                .read(selectedAssetIdProvider.notifier)
+                                .select(id);
+                          }
+                        },
                       ),
                     ],
-                    selected: subTab,
-                    onChanged: (v) =>
-                        ref.read(assetsSubTabProvider.notifier).select(v),
+                  )
+                : AppleGlassIconButton(
+                    icon: LucideIcons.plus,
+                    tooltip: '添藏书',
+                    iconColor: p.primaryAction,
+                    onTap: () async {
+                      final newId = await showBookEditorDialog(context, ref);
+                      if (newId != null) {
+                        ref.read(selectedBookIdProvider.notifier).select(newId);
+                      }
+                    },
                   ),
-                ],
-              ),
-              if (subTab == 0)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    OutlinedButton(
-                      onPressed: () =>
-                          showManageAssetCategoriesDialog(context, ref),
-                      child: const Text('管理类型'),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton.icon(
-                      onPressed: () async {
-                        final id = await showAssetEditorDialog(
-                          context,
-                          ref,
-                          categories: categories,
-                        );
-                        if (id != null) {
-                          ref.read(selectedAssetIdProvider.notifier).select(id);
-                        }
-                      },
-                      icon: const Icon(LucideIcons.plus, size: 16),
-                      label: const Text('录入资产'),
-                    ),
-                  ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: isDesktop ? 320 : double.infinity,
+            child: ArchiveSegmentedTabs<int>(
+              expand: !isDesktop,
+              items: [
+                ArchiveTabItem(
+                  value: 0,
+                  label: '资产台账 ($assetsCount)',
                 ),
-            ],
+                ArchiveTabItem(
+                  value: 1,
+                  label: '藏书与笔记 ($booksCount)',
+                ),
+              ],
+              selected: subTab,
+              onChanged: (v) =>
+                  ref.read(assetsSubTabProvider.notifier).select(v),
+            ),
           ),
         ],
       ),
@@ -226,6 +236,7 @@ class _AssetsLedgerView extends ConsumerWidget {
 
         // Unified CustomScrollView so header, valuation, search, filter pills, and grid all scroll together!
         final galleryPane = CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
             if (mobileHeader != null) SliverToBoxAdapter(child: mobileHeader!),
             SliverToBoxAdapter(
@@ -262,13 +273,9 @@ class _AssetsLedgerView extends ConsumerWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: hPad),
-                child: TextField(
+                child: AppleSearchField(
+                  hintText: '搜索资产名称、类型或说明',
                   onChanged: onSearchChanged,
-                  decoration: const InputDecoration(
-                    hintText: '搜索资产名称、类型或说明',
-                    prefixIcon: Icon(LucideIcons.search, size: 17),
-                    isDense: true,
-                  ),
                 ),
               ),
             ),
@@ -344,8 +351,8 @@ class _AssetsLedgerView extends ConsumerWidget {
                       final ratio = asset.purchasePrice > 0
                           ? (asset.resaleValue / asset.purchasePrice * 100)
                           : 0.0;
-                      final cardShape = ContinuousRectangleBorder(
-                        borderRadius: BorderRadius.circular(38),
+                      final cardShape = AppleShapes.squircle(
+                        20,
                         side: BorderSide(
                           color: selected && isSplit
                               ? p.primaryAction
@@ -361,7 +368,7 @@ class _AssetsLedgerView extends ConsumerWidget {
                               .select(asset.id);
                           if (!isSplit) {
                             Navigator.of(context).push(
-                              MaterialPageRoute(
+                              CupertinoPageRoute(
                                 builder: (_) =>
                                     _AssetDetailScaffold(assetId: asset.id),
                               ),
@@ -652,28 +659,14 @@ class _AssetDetailPanel extends ConsumerWidget {
                     IconButton(
                       tooltip: '删除资产',
                       onPressed: () async {
-                        final ok = await showDialog<bool>(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            title: const Text('删除这项资产？'),
-                            content: Text('确定删除「${asset.name}」吗？'),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(ctx, false),
-                                child: const Text('取消'),
-                              ),
-                              FilledButton(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: p.toneConflict,
-                                  foregroundColor: Colors.white,
-                                ),
-                                onPressed: () => Navigator.pop(ctx, true),
-                                child: const Text('删除'),
-                              ),
-                            ],
-                          ),
+                        final ok = await showAppleConfirmDialog(
+                          context,
+                          title: '删除这项资产？',
+                          content: '确定删除「${asset.name}」吗？',
+                          confirmLabel: '删除',
+                          isDestructive: true,
                         );
-                        if (ok == true) {
+                        if (ok) {
                           await ref
                               .read(databaseProvider)
                               .deleteAsset(asset.id);

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,7 +45,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
     ref.read(selectedNoteIdProvider.notifier).select(newId);
     if (openMobilePage && mounted) {
       Navigator.of(context).push(
-        MaterialPageRoute(
+        CupertinoPageRoute(
           builder: (_) => _NoteEditorScaffold(noteId: newId),
         ),
       );
@@ -58,7 +59,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
     final p = context.palette;
 
     return notesAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const Center(child: CupertinoActivityIndicator(radius: 12)),
       error: (err, _) => Center(child: Text('加载笔记失败：$err')),
       data: (allNotes) {
         final q = _search.trim().toLowerCase();
@@ -95,7 +96,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                 ref.read(selectedNoteIdProvider.notifier).select(note.id);
                 if (!isSplit) {
                   Navigator.of(context).push(
-                    MaterialPageRoute(
+                    CupertinoPageRoute(
                       builder: (_) => _NoteEditorScaffold(noteId: note.id),
                     ),
                   );
@@ -153,26 +154,14 @@ Future<void> _confirmDelete(
   WidgetRef ref,
   Note note,
 ) async {
-  final p = context.palette;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: const Text('删除这条笔记？'),
-      content: Text('确定删除「${note.title.isEmpty ? "无标题笔记" : note.title}」吗？'),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('取消'),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: p.toneConflict),
-          onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('删除'),
-        ),
-      ],
-    ),
+  final ok = await showAppleConfirmDialog(
+    context,
+    title: '删除这条笔记？',
+    content: '确定删除「${note.title.isEmpty ? "无标题笔记" : note.title}」吗？',
+    confirmLabel: '删除',
+    isDestructive: true,
   );
-  if (ok == true) {
+  if (ok) {
     await ref.read(databaseProvider).deleteNote(note.id);
     if (ref.read(selectedNoteIdProvider) == note.id) {
       ref.read(selectedNoteIdProvider.notifier).select(null);
@@ -210,48 +199,34 @@ class _NotesListPane extends StatelessWidget {
     final hPad = isDesktop ? 16.0 : 20.0;
 
     return CustomScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               hPad,
-              isDesktop ? 22 : topInset + 10,
+              isDesktop ? 22 : topInset + 6,
               hPad,
-              12,
+              14,
             ),
-            child: Row(
-              children: [
-                if (isDesktop)
-                  Text('笔记', style: Theme.of(context).textTheme.displaySmall)
-                else
-                  Text(
-                    '共 ${notes.length} 条记录',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      color: p.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                const Spacer(),
-                FilledButton.icon(
-                  onPressed: onNewNote,
-                  icon: const Icon(LucideIcons.squarePen, size: 15),
-                  label: const Text('新建'),
-                ),
-              ],
+            child: AppleLargeTitleHeader(
+              title: '笔记',
+              subtitle: '共 ${notes.length} 条记录',
+              trailing: AppleGlassIconButton(
+                icon: LucideIcons.squarePen,
+                tooltip: '新建笔记',
+                iconColor: p.primaryAction,
+                onTap: onNewNote,
+              ),
             ),
           ),
         ),
         SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: hPad),
-            child: TextField(
+            child: AppleSearchField(
+              hintText: '搜索笔记',
               onChanged: onSearchChanged,
-              decoration: const InputDecoration(
-                hintText: '筛选笔记',
-                prefixIcon: Icon(LucideIcons.search, size: 17),
-                isDense: true,
-              ),
             ),
           ),
         ),
@@ -275,14 +250,14 @@ class _NotesListPane extends StatelessWidget {
             ),
           ),
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 12)),
+        const SliverToBoxAdapter(child: SizedBox(height: 14)),
         if (notes.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
             child: ArchiveEmptyState(
               icon: LucideIcons.penLine,
               title: '暂无匹配笔记',
-              subtitle: '点击右上角「新建」记下想法或观察。',
+              subtitle: '轻点右上角「新建」记下想法或观察。',
               actionLabel: '新建笔记',
               onAction: onNewNote,
             ),
@@ -291,121 +266,146 @@ class _NotesListPane extends StatelessWidget {
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
               hPad,
-              2,
+              0,
               hPad,
-              isDesktop ? 24 : 110,
+              isDesktop ? 24 : 114,
             ),
-            sliver: SliverList.separated(
-              itemCount: notes.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final note = notes[index];
-                final selected = note.id == selectedId;
-                final tags = _parseTags(note.tagsJson);
-
-                return AppleTapScale(
-                  pressedScale: 0.98,
-                  onTap: () => onSelectNote(note),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    padding: const EdgeInsets.all(16),
-                    decoration: ShapeDecoration(
-                      color: selected
-                          ? p.surface
-                          : p.surfaceElevated.withValues(alpha: 0.65),
-                      shape: ContinuousRectangleBorder(
-                        borderRadius: BorderRadius.circular(32),
-                        side: BorderSide(
-                          color: selected ? p.primaryAction : p.border,
-                          width: selected ? 1.3 : 1,
-                        ),
-                      ),
-                      shadows: selected ? p.cardShadow : null,
+            sliver: SliverToBoxAdapter(
+              child: AppleGroupedSection(
+                dividerIndent: 16,
+                children: [
+                  for (final note in notes)
+                    Builder(
+                      builder: (context) {
+                        final selected = isDesktop && note.id == selectedId;
+                        final tags = _parseTags(note.tagsJson);
+                        final preview = note.content.replaceAll('\n', ' ').trim();
+                        return AppleTapScale(
+                          semanticsLabel: note.title.trim().isEmpty
+                              ? '无标题笔记'
+                              : note.title.trim(),
+                          pressedScale: 0.99,
+                          onTap: () => onSelectNote(note),
+                          child: AnimatedContainer(
+                            duration: context.reduceMotion
+                                ? Duration.zero
+                                : AppleMotion.fast,
+                            color: selected
+                                ? p.primaryAction.withValues(
+                                    alpha: p.isDark ? 0.16 : 0.08,
+                                  )
+                                : Colors.transparent,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 13,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          if (note.isPinned) ...[
+                                            const Icon(
+                                              LucideIcons.pin,
+                                              size: 13,
+                                              color: Color(0xFFFF9500),
+                                            ),
+                                            const SizedBox(width: 5),
+                                          ],
+                                          Expanded(
+                                            child: Text(
+                                              note.title.trim().isEmpty
+                                                  ? '无标题笔记'
+                                                  : note.title.trim(),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w600,
+                                                letterSpacing: -0.25,
+                                                color: p.textPrimary,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          AppleTapScale(
+                                            semanticsLabel: '删除笔记',
+                                            pressedScale: 0.88,
+                                            onTap: () => onDeleteNote(note),
+                                            child: Padding(
+                                              padding: const EdgeInsets.all(4),
+                                              child: Icon(
+                                                LucideIcons.trash2,
+                                                size: 15,
+                                                color: p.textMuted,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        children: [
+                                          Text(
+                                            dateFmt.format(note.updatedAt),
+                                            style: context.monoStyle.copyWith(
+                                              fontSize: 13,
+                                              color: p.textSecondary,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              preview.isEmpty
+                                                  ? '暂无正文内容'
+                                                  : preview,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 13.5,
+                                                color: p.textMuted,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 7),
+                                      Wrap(
+                                        spacing: 6,
+                                        runSpacing: 4,
+                                        children: [
+                                          ArchiveCodeTag(
+                                            code: note.category,
+                                            accent: selected,
+                                          ),
+                                          ...tags.take(3).map(
+                                                (tag) => ArchiveCodeTag(
+                                                  code: '#$tag',
+                                                ),
+                                              ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  LucideIcons.chevronRight,
+                                  size: 16,
+                                  color: p.textMuted.withValues(alpha: 0.65),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            if (note.isPinned) ...[
-                              const Icon(
-                                LucideIcons.pin,
-                                size: 13,
-                                color: Color(0xFFFF9500),
-                              ),
-                              const SizedBox(width: 5),
-                            ],
-                            Expanded(
-                              child: Text(
-                                note.title.trim().isEmpty
-                                    ? '无标题笔记'
-                                    : note.title.trim(),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: -0.2,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            GestureDetector(
-                              onTap: () => onDeleteNote(note),
-                              child: Icon(
-                                LucideIcons.trash2,
-                                size: 15.5,
-                                color: p.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 5),
-                        Row(
-                          children: [
-                            Text(
-                              dateFmt.format(note.updatedAt),
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: p.textMuted,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                note.content.trim().isEmpty
-                                    ? '暂无正文内容'
-                                    : note.content.replaceAll('\n', ' '),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: p.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: [
-                            ArchiveCodeTag(
-                              code: note.category,
-                              accent: selected,
-                            ),
-                            ...tags.take(3).map(
-                                  (tag) => ArchiveCodeTag(code: '#$tag'),
-                                ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+                ],
+              ),
             ),
           ),
       ],
@@ -589,10 +589,11 @@ class _NoteEditorViewState extends ConsumerState<_NoteEditorView> {
                 icon: Icon(LucideIcons.trash2,
                     size: 19, color: p.textSecondary),
               ),
-              const SizedBox(width: 8),
-              FilledButton(
-                onPressed: () => _save(showToast: true),
-                child: Text(_dirty ? '保存' : '已保存'),
+              const SizedBox(width: 4),
+              ApplePlainAction(
+                label: _dirty ? '完成' : '已保存',
+                bold: _dirty,
+                onTap: () => _save(showToast: true),
               ),
             ],
           ),

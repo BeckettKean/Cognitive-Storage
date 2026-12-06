@@ -33,8 +33,8 @@ class ArchiveEmptyState extends StatelessWidget {
               height: 56,
               decoration: ShapeDecoration(
                 color: p.surfaceElevated,
-                shape: ContinuousRectangleBorder(
-                  borderRadius: BorderRadius.circular(32),
+                shape: AppleShapes.squircle(
+                  16,
                   side: BorderSide(color: p.border, width: 1),
                 ),
               ),

@@ -64,7 +64,7 @@ class _BioScreenState extends ConsumerState<BioScreen> {
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         isDesktop ? 28 : 20,
-        isDesktop ? 24 : topInset + 10,
+        isDesktop ? 24 : topInset + 6,
         isDesktop ? 28 : 20,
         isDesktop ? 52 : 114,
       ),
@@ -74,46 +74,49 @@ class _BioScreenState extends ConsumerState<BioScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Apple Health Header
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                alignment: WrapAlignment.spaceBetween,
-                children: [
-                  if (isDesktop)
-                    Text('生物', style: Theme.of(context).textTheme.displaySmall),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      FilledButton.icon(
-                        onPressed: () => showAddMealDialog(context, ref),
-                        icon: const Icon(LucideIcons.utensils, size: 15),
-                        label: const Text('记饮食'),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => showAddSleepDialog(context, ref),
-                        icon: const Icon(LucideIcons.moon, size: 15),
-                        label: const Text('记睡眠'),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => showAddExerciseDialog(context, ref),
-                        icon: const Icon(LucideIcons.footprints, size: 15),
-                        label: const Text('记运动'),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => showAddWeightDialog(context, ref),
-                        icon: const Icon(LucideIcons.weight,
-                            size: 15),
-                        label: const Text('记体重'),
-                      ),
-                    ],
-                  ),
-                ],
+              // Authentic Apple Health Large Title Header
+              const AppleLargeTitleHeader(
+                title: '生物',
+                subtitle: '睡眠节律 · 饮食能量 · 运动与体重',
               ),
 
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
+
+              // Apple Health Quick-Log Dock (4 soft-tinted circular icon buttons, ZERO brick pills!)
+              AppleBentoCard(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+                child: Row(
+                  children: [
+                    _BioQuickLogAction(
+                      label: '记饮食',
+                      icon: LucideIcons.utensils,
+                      color: const Color(0xFFFF9500),
+                      onTap: () => showAddMealDialog(context, ref),
+                    ),
+                    _BioQuickLogAction(
+                      label: '记睡眠',
+                      icon: LucideIcons.moon,
+                      color: const Color(0xFF5856D6),
+                      onTap: () => showAddSleepDialog(context, ref),
+                    ),
+                    _BioQuickLogAction(
+                      label: '记运动',
+                      icon: LucideIcons.footprints,
+                      color: const Color(0xFF34C759),
+                      onTap: () => showAddExerciseDialog(context, ref),
+                    ),
+                    _BioQuickLogAction(
+                      label: '记体重',
+                      icon: LucideIcons.weight,
+                      color: const Color(0xFF007AFF),
+                      onTap: () => showAddWeightDialog(context, ref),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 18),
 
               // Apple Health Dual Bento Ring Cards
               LayoutBuilder(
@@ -972,6 +975,59 @@ class _WeightSection extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Apple Health soft-tinted circular quick-log tile (zero solid button bricks)
+class _BioQuickLogAction extends StatelessWidget {
+  const _BioQuickLogAction({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Expanded(
+      child: AppleTapScale(
+        semanticsLabel: label,
+        pressedScale: 0.93,
+        onTap: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: color.withValues(alpha: p.isDark ? 0.22 : 0.13),
+              ),
+              child: Icon(icon, size: 20, color: color),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+                color: p.textPrimary,
+                letterSpacing: -0.1,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

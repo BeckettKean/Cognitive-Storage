@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/archive_badge.dart';
 import '../../core/widgets/global_search_dialog.dart';
 import '../../core/widgets/settings_dialog.dart';
+import '../analysis/analysis_screen.dart';
 import '../assets/assets_screen.dart';
 import '../bio/bio_screen.dart';
 import '../contacts/contacts_screen.dart';
@@ -23,6 +25,7 @@ const _navItems = [
   BrainNavDestination(label: '生物', icon: LucideIcons.heartPulse),
   BrainNavDestination(label: '资产', icon: LucideIcons.wallet),
   BrainNavDestination(label: '我', icon: LucideIcons.user),
+  BrainNavDestination(label: '分析', icon: LucideIcons.compass),
 ];
 
 class _OpenSearchIntent extends Intent {
@@ -69,18 +72,11 @@ class _AppShellState extends ConsumerState<AppShell> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: p.primaryAction,
-                      ),
-                    ),
+                    const CupertinoActivityIndicator(radius: 12),
                     const SizedBox(height: 14),
                     Text(
                       '正在载入 Cognitive Storage…',
-                      style: TextStyle(fontSize: 13.5, color: p.textSecondary),
+                      style: TextStyle(fontSize: 14, color: p.textSecondary),
                     ),
                   ],
                 ),
@@ -107,6 +103,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                     BioScreen(),
                     AssetsScreen(),
                     ProfileScreen(),
+                    AnalysisScreen(),
                   ],
                 );
 
@@ -125,25 +122,23 @@ class _AppShellState extends ConsumerState<AppShell> {
                   );
                 }
 
-                // Mobile: Full-bleed content scrolling underneath floating iOS 26
-                // Liquid Glass top controls + Scroll Edge Effect + Brain Glass Menu.
+                // Mobile: Full-bleed Apple Large-Title canvas scrolling smoothly behind
+                // floating Clear Liquid Glass Search/Settings capsule (top-right)
+                // and 0ms Clear Liquid Glass Brain navigation orb (bottom-center).
                 final mq = MediaQuery.of(context);
                 final topSafe = mq.padding.top;
                 final bottomSafe = mq.padding.bottom;
-                const barContentHeight = 56.0;
-                final totalHeaderHeight = topSafe + barContentHeight;
+                const topActionRowHeight = 52.0;
+                final totalTopInset = topSafe + topActionRowHeight;
 
                 return Scaffold(
                   body: Stack(
                     children: [
-                      // Full-bleed scrollable page body: passes exact safe clearance via
-                      // MediaQuery so content starts below the header at rest, then scrolls
-                      // smoothly underneath both the top and bottom Liquid Glass layers.
                       Positioned.fill(
                         child: MediaQuery(
                           data: mq.copyWith(
                             padding: mq.padding.copyWith(
-                              top: totalHeaderHeight,
+                              top: totalTopInset,
                               bottom: bottomSafe + 92,
                             ),
                           ),
@@ -151,106 +146,70 @@ class _AppShellState extends ConsumerState<AppShell> {
                         ),
                       ),
 
-                      // Top Scroll Edge Effect (soft fade where scrolled content meets glass)
+                      // Soft Scroll Edge Effect at top
                       Positioned(
                         top: 0,
                         left: 0,
                         right: 0,
                         child: AppleScrollEdgeFade(
-                          height: totalHeaderHeight + 20,
+                          height: totalTopInset + 14,
                           fromTop: true,
                         ),
                       ),
 
-                      // Floating iOS 26 Liquid Glass Header Controls (Title Pill + Action Group)
+                      // Single sleek Clear Liquid Glass Action Capsule (top-right)
                       Positioned(
                         top: topSafe + 6,
-                        left: 16,
                         right: 16,
-                        child: Row(
-                          children: [
-                            AppleLiquidGlass(
-                              variant: LiquidGlassVariant.regular,
-                              borderRadius: 22,
-                              useSquircle: false,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 9,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    _navItems[activeTab].icon,
-                                    size: 17,
-                                    color: p.textPrimary,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    _navItems[activeTab].label,
-                                    style: TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: -0.4,
+                        child: AppleLiquidGlass(
+                          variant: LiquidGlassVariant.clear,
+                          isCapsule: true,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AppleTapScale(
+                                semanticsLabel: '全局搜索',
+                                pressedScale: 0.90,
+                                onTap: () => showGlobalSearchDialog(context),
+                                child: SizedBox(
+                                  width: 44,
+                                  height: 44,
+                                  child: Center(
+                                    child: Icon(
+                                      LucideIcons.search,
+                                      size: 19,
                                       color: p.textPrimary,
                                     ),
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
-                            const Spacer(),
-                            AppleLiquidGlass(
-                              variant: LiquidGlassVariant.regular,
-                              borderRadius: 22,
-                              useSquircle: false,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  AppleTapScale(
-                                    semanticsLabel: '全局搜索',
-                                    pressedScale: 0.92,
-                                    onTap: () => showGlobalSearchDialog(context),
-                                    child: SizedBox(
-                                      width: 44,
-                                      height: 44,
-                                      child: Center(
-                                        child: Icon(
-                                          LucideIcons.search,
-                                          size: 19,
-                                          color: p.textPrimary,
-                                        ),
-                                      ),
+                              Container(
+                                width: 0.6,
+                                height: 18,
+                                color: p.borderStrong.withValues(alpha: 0.45),
+                              ),
+                              AppleTapScale(
+                                semanticsLabel: '偏好设置',
+                                pressedScale: 0.90,
+                                onTap: () => showSettingsDialog(context),
+                                child: SizedBox(
+                                  width: 44,
+                                  height: 44,
+                                  child: Center(
+                                    child: Icon(
+                                      LucideIcons.slidersHorizontal,
+                                      size: 19,
+                                      color: p.textPrimary,
                                     ),
                                   ),
-                                  Container(
-                                    width: 1,
-                                    height: 20,
-                                    color: p.borderStrong.withValues(alpha: 0.5),
-                                  ),
-                                  AppleTapScale(
-                                    semanticsLabel: '偏好设置',
-                                    pressedScale: 0.92,
-                                    onTap: () => showSettingsDialog(context),
-                                    child: SizedBox(
-                                      width: 44,
-                                      height: 44,
-                                      child: Center(
-                                        child: Icon(
-                                          LucideIcons.slidersHorizontal,
-                                          size: 19,
-                                          color: p.textPrimary,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
 
-                      // iOS 26 Liquid Glass Brain Trigger + 3x2 Hold-Drag-Release Menu
+                      // Signature 0ms Clear Liquid Glass Brain Orb + 3x2 Menu
                       Positioned.fill(
                         child: BrainGlassNavigationOverlay(
                           items: _navItems,
@@ -293,6 +252,8 @@ class _MacSidebar extends ConsumerWidget {
     final assetsCount = (ref.watch(assetsStreamProvider).value?.length ?? 0) +
         (ref.watch(booksStreamProvider).value?.length ?? 0);
     final memoryCount = ref.watch(memoriesStreamProvider).value?.length ?? 0;
+    final analysisCount =
+        ref.watch(analysisTopicsStreamProvider).value?.length ?? 0;
     final counts = [
       notesCount,
       peopleCount,
@@ -300,36 +261,37 @@ class _MacSidebar extends ConsumerWidget {
       bioCount,
       assetsCount,
       memoryCount,
+      analysisCount,
     ];
     final themeMode = ref.watch(themeModeProvider);
     final profile = ref.watch(userProfileStreamProvider).value;
 
     return Container(
-      width: 236,
+      width: 240,
       decoration: BoxDecoration(
         color: p.sidebar,
-        border: Border(right: BorderSide(color: p.border, width: 1)),
+        border: Border(right: BorderSide(color: p.border, width: 0.6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 18, 16),
+            padding: const EdgeInsets.fromLTRB(20, 22, 18, 16),
             child: Row(
               children: [
                 Container(
                   width: 30,
                   height: 30,
                   decoration: ShapeDecoration(
-                    color: p.primaryAction,
-                    shape: ContinuousRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
+                    color: p.primaryAction.withValues(
+                      alpha: p.isDark ? 0.22 : 0.14,
                     ),
+                    shape: AppleShapes.squircle(9),
                   ),
                   child: Icon(
                     LucideIcons.brain,
-                    color: p.onPrimaryAction,
-                    size: 16,
+                    color: p.primaryAction,
+                    size: 17,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -337,9 +299,9 @@ class _MacSidebar extends ConsumerWidget {
                   child: Text(
                     'Cognitive',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 16.5,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: -0.5,
+                      letterSpacing: -0.45,
                       color: p.textPrimary,
                     ),
                   ),
@@ -350,17 +312,15 @@ class _MacSidebar extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: AppleTapScale(
+              semanticsLabel: '全局搜索',
               pressedScale: 0.98,
               onTap: () => showGlobalSearchDialog(context),
               child: Container(
                 height: 36,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: ShapeDecoration(
-                  color: p.surface,
-                  shape: ContinuousRectangleBorder(
-                    borderRadius: BorderRadius.circular(22),
-                    side: BorderSide(color: p.border, width: 1),
-                  ),
+                  color: p.fill,
+                  shape: const StadiumBorder(),
                 ),
                 child: Row(
                   children: [
@@ -369,7 +329,7 @@ class _MacSidebar extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         '搜索',
-                        style: TextStyle(fontSize: 13, color: p.textMuted),
+                        style: TextStyle(fontSize: 13.5, color: p.textMuted),
                       ),
                     ),
                     Text(
@@ -390,13 +350,13 @@ class _MacSidebar extends ConsumerWidget {
             child: Text(
               '记忆空间',
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: p.textMuted,
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -406,42 +366,33 @@ class _MacSidebar extends ConsumerWidget {
                 final selected = index == activeIndex;
 
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 3),
+                  padding: const EdgeInsets.only(bottom: 2),
                   child: AppleTapScale(
-                    pressedScale: 0.97,
+                    pressedScale: 0.98,
                     semanticsLabel: '${item.label}，共 ${counts[index]} 条',
                     semanticsSelected: selected,
                     onTap: () => onSelect(index),
                     child: AnimatedContainer(
                       duration: context.reduceMotion
                           ? Duration.zero
-                          : const Duration(milliseconds: 140),
-                      height: 40,
+                          : AppleMotion.fast,
+                      curve: AppleMotion.spring,
+                      height: 38,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: ShapeDecoration(
-                        color: selected ? p.surface : Colors.transparent,
-                        shape: ContinuousRectangleBorder(
-                          borderRadius: BorderRadius.circular(22),
-                          side: selected
-                              ? BorderSide(color: p.border, width: 1)
-                              : BorderSide.none,
-                        ),
-                        shadows: selected && !p.isDark
-                            ? [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.04),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ]
-                            : null,
+                        color: selected
+                            ? p.primaryAction.withValues(
+                                alpha: p.isDark ? 0.22 : 0.12,
+                              )
+                            : Colors.transparent,
+                        shape: AppleShapes.squircle(10),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             item.icon,
                             size: 17,
-                            color: selected ? p.textPrimary : p.textSecondary,
+                            color: selected ? p.primaryAction : p.textSecondary,
                           ),
                           const SizedBox(width: 11),
                           Expanded(
@@ -454,8 +405,8 @@ class _MacSidebar extends ConsumerWidget {
                                     : FontWeight.w500,
                                 letterSpacing: -0.15,
                                 color: selected
-                                    ? p.textPrimary
-                                    : p.textSecondary,
+                                    ? p.primaryAction
+                                    : p.textPrimary,
                               ),
                             ),
                           ),
@@ -463,7 +414,7 @@ class _MacSidebar extends ConsumerWidget {
                             '${counts[index]}',
                             style: context.monoStyle.copyWith(
                               fontSize: 12,
-                              color: selected ? p.textPrimary : p.textMuted,
+                              color: selected ? p.primaryAction : p.textMuted,
                             ),
                           ),
                         ],
@@ -477,24 +428,26 @@ class _MacSidebar extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: ShapeDecoration(
                 color: p.surface,
-                shape: ContinuousRectangleBorder(
-                  borderRadius: BorderRadius.circular(26),
-                  side: BorderSide(color: p.border, width: 1),
-                ),
+                shape: AppleShapes.squircle(14),
+                shadows: p.cardShadow,
               ),
               child: Row(
                 children: [
                   Expanded(
                     child: AppleTapScale(
+                      semanticsLabel: '打开偏好设置',
                       pressedScale: 0.97,
                       onTap: () => showSettingsDialog(context),
                       child: Row(
                         children: [
-                          Icon(LucideIcons.slidersHorizontal,
-                              size: 15, color: p.textSecondary),
+                          Icon(
+                            LucideIcons.slidersHorizontal,
+                            size: 15,
+                            color: p.primaryAction,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -502,7 +455,7 @@ class _MacSidebar extends ConsumerWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 12.5,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w500,
                                 color: p.textPrimary,
                               ),
@@ -513,23 +466,21 @@ class _MacSidebar extends ConsumerWidget {
                     ),
                   ),
                   AppleTapScale(
-                    pressedScale: 0.92,
+                    semanticsLabel: '切换浅色或暗色',
+                    pressedScale: 0.90,
                     onTap: () => ref.read(themeModeProvider.notifier).toggle(),
                     child: Container(
-                      width: 28,
-                      height: 28,
+                      width: 30,
+                      height: 30,
                       decoration: ShapeDecoration(
-                        color: p.surfaceElevated,
-                        shape: ContinuousRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          side: BorderSide(color: p.border, width: 1),
-                        ),
+                        color: p.fill,
+                        shape: const CircleBorder(),
                       ),
                       child: Icon(
                         themeMode == ThemeMode.dark
                             ? LucideIcons.sun
                             : LucideIcons.moon,
-                        size: 14,
+                        size: 15,
                         color: p.textPrimary,
                       ),
                     ),

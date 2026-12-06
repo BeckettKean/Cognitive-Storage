@@ -51,7 +51,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         isDesktop ? 28 : 20,
-        isDesktop ? 24 : topInset + 10,
+        isDesktop ? 24 : topInset + 6,
         isDesktop ? 28 : 20,
         isDesktop ? 52 : 114,
       ),
@@ -61,14 +61,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (isDesktop) ...[
-                Text('我', style: Theme.of(context).textTheme.displaySmall),
-                const SizedBox(height: 18),
-              ],
+              AppleLargeTitleHeader(
+                title: '我',
+                trailing: ApplePlainAction(
+                  label: '编辑',
+                  bold: true,
+                  onTap: () => showEditProfileDialog(
+                    context,
+                    ref,
+                    existing: profile,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
 
               // Apple ID Style Identity Hero Card
               AppleBentoCard(
-                padding: EdgeInsets.all(isDesktop ? 24 : 20),
+                padding: EdgeInsets.all(isDesktop ? 22 : 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -78,8 +87,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         StoredPhotoAvatar(
                           name: profile?.name ?? '我',
                           photoData: profile?.avatarData,
-                          size: isDesktop ? 74 : 62,
-                          borderColor: p.accentGold.withValues(alpha: 0.4),
+                          size: isDesktop ? 72 : 62,
+                          borderColor: p.primaryAction.withValues(alpha: 0.3),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
@@ -91,9 +100,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 style:
                                     Theme.of(context).textTheme.headlineMedium,
                               ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: 5),
                               Wrap(
-                                spacing: 8,
+                                spacing: 6,
                                 runSpacing: 6,
                                 children: [
                                   ArchiveCodeTag(
@@ -109,18 +118,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ],
                           ),
                         ),
-                        OutlinedButton(
-                          onPressed: () => showEditProfileDialog(
-                            context,
-                            ref,
-                            existing: profile,
-                          ),
-                          child: const Text('编辑'),
-                        ),
                       ],
                     ),
                     if ((profile?.bio ?? '').isNotEmpty) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       Text(
                         profile!.bio,
                         style: Theme.of(context)
@@ -129,14 +130,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ?.copyWith(color: p.textSecondary),
                       ),
                     ],
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 13),
-                      decoration: BoxDecoration(
-                        color: p.surfaceElevated,
-                        borderRadius: BorderRadius.circular(14),
+                          horizontal: 14, vertical: 12),
+                      decoration: ShapeDecoration(
+                        color: p.fillSecondary,
+                        shape: AppleShapes.squircle(12),
                       ),
                       child: Wrap(
                         spacing: 24,
@@ -156,7 +157,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
               const SizedBox(height: 20),
 
-              // 4-control row: Feature | 阶段时间线 | Memory + Pen Icon Button (all 100% visible)
+              // 4-control row: Feature | 阶段时间线 | Memory + Clear Liquid Glass Pen Button (all 100% visible)
               Row(
                 children: [
                   Expanded(
@@ -179,34 +180,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Tooltip(
-                    message: actionTooltip,
-                    child: AppleTapScale(
-                      semanticsLabel: actionTooltip,
-                      pressedScale: 0.92,
-                      onTap: handleAddAction,
-                      child: SizedBox(
-                        width: 44,
-                        height: 44,
-                        child: Center(
-                          child: Container(
-                            width: 40,
-                            height: 40,
-                            decoration: ShapeDecoration(
-                              color: p.primaryAction,
-                              shape: ContinuousRectangleBorder(
-                                borderRadius: BorderRadius.circular(24),
-                              ),
-                            ),
-                            child: Icon(
-                              LucideIcons.penLine,
-                              size: 17,
-                              color: p.onPrimaryAction,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                  AppleGlassIconButton(
+                    icon: LucideIcons.penLine,
+                    tooltip: actionTooltip,
+                    iconColor: p.primaryAction,
+                    size: 40,
+                    iconSize: 17,
+                    onTap: handleAddAction,
                   ),
                 ],
               ),

@@ -111,29 +111,14 @@ class PersonDetailPanel extends ConsumerWidget {
                         IconButton(
                           tooltip: '删除人脉',
                           onPressed: () async {
-                            final ok = await showDialog<bool>(
-                              context: context,
-                              builder: (ctx) => AlertDialog(
-                                title: const Text('删除人脉档案？'),
-                                content: Text(
-                                  '删除「${person.name}」会同步移除关联的事件与关系连线。',
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(ctx, false),
-                                    child: const Text('取消'),
-                                  ),
-                                  FilledButton(
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: p.toneConflict,
-                                    ),
-                                    onPressed: () => Navigator.pop(ctx, true),
-                                    child: const Text('删除'),
-                                  ),
-                                ],
-                              ),
+                            final ok = await showAppleConfirmDialog(
+                              context,
+                              title: '删除人脉档案？',
+                              content: '删除「${person.name}」会同步移除关联的事件与关系连线。',
+                              confirmLabel: '删除',
+                              isDestructive: true,
                             );
-                            if (ok == true) {
+                            if (ok) {
                               await ref
                                   .read(databaseProvider)
                                   .deletePerson(person.id);

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,7 +30,7 @@ class _BooksLibraryViewState extends ConsumerState<BooksLibraryView> {
       ref.read(selectedBookIdProvider.notifier).select(newId);
       if (openMobileDetail && mounted) {
         Navigator.of(context).push(
-          MaterialPageRoute(
+          CupertinoPageRoute(
             builder: (_) => _BookDetailScaffold(bookId: newId),
           ),
         );
@@ -44,7 +45,7 @@ class _BooksLibraryViewState extends ConsumerState<BooksLibraryView> {
     final p = context.palette;
 
     return booksAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const Center(child: CupertinoActivityIndicator(radius: 12)),
       error: (err, _) => Center(child: Text('加载藏书失败：$err')),
       data: (books) {
         final q = _search.trim().toLowerCase();
@@ -69,6 +70,7 @@ class _BooksLibraryViewState extends ConsumerState<BooksLibraryView> {
             final hPad = isSplit ? 16.0 : 20.0;
 
             final listPane = CustomScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 if (widget.mobileHeader != null)
                   SliverToBoxAdapter(child: widget.mobileHeader!),
@@ -78,21 +80,20 @@ class _BooksLibraryViewState extends ConsumerState<BooksLibraryView> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: TextField(
+                          child: AppleSearchField(
+                            hintText: '搜索书名、作者',
                             onChanged: (v) => setState(() => _search = v),
-                            decoration: const InputDecoration(
-                              hintText: '搜索书名、作者',
-                              prefixIcon: Icon(LucideIcons.search, size: 17),
-                              isDense: true,
-                            ),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        FilledButton.icon(
-                          onPressed: () => _addBook(!isSplit),
-                          icon: const Icon(LucideIcons.plus, size: 16),
-                          label: const Text('添藏书'),
-                        ),
+                        if (widget.mobileHeader == null) ...[
+                          const SizedBox(width: 8),
+                          AppleGlassIconButton(
+                            icon: LucideIcons.plus,
+                            tooltip: '添藏书',
+                            iconColor: p.primaryAction,
+                            onTap: () => _addBook(!isSplit),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -114,151 +115,154 @@ class _BooksLibraryViewState extends ConsumerState<BooksLibraryView> {
                       hPad,
                       2,
                       hPad,
-                      isSplit ? 24 : 110,
+                      isSplit ? 24 : 114,
                     ),
-                    sliver: SliverList.separated(
-                      itemCount: filtered.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final book = filtered[index];
-                        final selected = book.id == activeBook?.id;
-                        final ratio = book.totalPages > 0
-                            ? (book.readPages / book.totalPages).clamp(0.0, 1.0)
-                            : 0.0;
-                        final pct = (ratio * 100).toStringAsFixed(1);
-
-                        return AppleTapScale(
-                          pressedScale: 0.98,
-                          onTap: () {
-                            ref
-                                .read(selectedBookIdProvider.notifier)
-                                .select(book.id);
-                            if (!isSplit) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      _BookDetailScaffold(bookId: book.id),
-                                ),
-                              );
-                            }
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 140),
-                            padding: const EdgeInsets.all(14),
-                            decoration: ShapeDecoration(
-                              color: selected && isSplit
-                                  ? p.surface
-                                  : p.surfaceElevated.withValues(alpha: 0.65),
-                              shape: ContinuousRectangleBorder(
-                                borderRadius: BorderRadius.circular(32),
-                                side: BorderSide(
-                                  color: selected && isSplit
-                                      ? p.primaryAction
-                                      : p.border,
-                                  width: selected && isSplit ? 1.3 : 1,
-                                ),
-                              ),
-                              shadows:
-                                  selected && isSplit ? p.cardShadow : null,
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 48,
-                                  height: 66,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(7),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black
-                                            .withValues(alpha: 0.1),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: StoredPhotoBox(
-                                    photoData: book.coverData,
-                                    borderRadius: 7,
-                                    fallbackIcon: LucideIcons.bookOpen,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        book.title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w600,
-                                          letterSpacing: -0.2,
-                                        ),
-                                      ),
-                                      if (book.author.isNotEmpty) ...[
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          book.author,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: p.textSecondary,
+                    sliver: SliverToBoxAdapter(
+                      child: AppleGroupedSection(
+                        dividerIndent: 76,
+                        children: [
+                          for (final book in filtered)
+                            Builder(
+                              builder: (context) {
+                                final selected =
+                                    isSplit && book.id == activeBook?.id;
+                                final ratio = book.totalPages > 0
+                                    ? (book.readPages / book.totalPages)
+                                        .clamp(0.0, 1.0)
+                                    : 0.0;
+                                final pct = (ratio * 100).toStringAsFixed(1);
+                                return AppleTapScale(
+                                  semanticsLabel: book.title,
+                                  pressedScale: 0.99,
+                                  onTap: () {
+                                    ref
+                                        .read(selectedBookIdProvider.notifier)
+                                        .select(book.id);
+                                    if (!isSplit) {
+                                      Navigator.of(context).push(
+                                        CupertinoPageRoute(
+                                          builder: (_) => _BookDetailScaffold(
+                                            bookId: book.id,
                                           ),
                                         ),
-                                      ],
-                                      const SizedBox(height: 8),
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: ClipRRect(
-                                              borderRadius:
-                                                  BorderRadius.circular(999),
-                                              child: LinearProgressIndicator(
-                                                value: ratio,
-                                                minHeight: 5,
-                                                backgroundColor:
-                                                    p.surfaceElevated,
-                                                valueColor:
-                                                    AlwaysStoppedAnimation(
-                                                  ratio >= 1.0
-                                                      ? p.toneAlly
-                                                      : p.accentGold,
+                                      );
+                                    }
+                                  },
+                                  child: AnimatedContainer(
+                                    duration: context.reduceMotion
+                                        ? Duration.zero
+                                        : AppleMotion.fast,
+                                    color: selected
+                                        ? p.primaryAction.withValues(
+                                            alpha: p.isDark ? 0.16 : 0.08,
+                                          )
+                                        : Colors.transparent,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 12,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        SizedBox(
+                                          width: 48,
+                                          height: 66,
+                                          child: StoredPhotoBox(
+                                            photoData: book.coverData,
+                                            borderRadius: 7,
+                                            fallbackIcon: LucideIcons.bookOpen,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 14),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                book.title,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w600,
+                                                  letterSpacing: -0.25,
+                                                  color: p.textPrimary,
                                                 ),
                                               ),
-                                            ),
+                                              if (book.author.isNotEmpty) ...[
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  book.author,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 13,
+                                                    color: p.textSecondary,
+                                                  ),
+                                                ),
+                                              ],
+                                              const SizedBox(height: 8),
+                                              Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: ClipRRect(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              999),
+                                                      child:
+                                                          LinearProgressIndicator(
+                                                        value: ratio,
+                                                        minHeight: 5,
+                                                        backgroundColor: p.fill,
+                                                        valueColor:
+                                                            AlwaysStoppedAnimation(
+                                                          ratio >= 1.0
+                                                              ? p.toneAlly
+                                                              : p.primaryAction,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  Text(
+                                                    '$pct%',
+                                                    style: context.monoStyle
+                                                        .copyWith(
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color: p.textPrimary,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 3),
+                                              Text(
+                                                '${book.readPages} / ${book.totalPages} 页',
+                                                style: TextStyle(
+                                                  fontSize: 11.5,
+                                                  color: p.textMuted,
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            '$pct%',
-                                            style: context.monoStyle.copyWith(
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w700,
-                                              color: p.textPrimary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 3),
-                                      Text(
-                                        '${book.readPages} / ${book.totalPages} 页',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: p.textMuted,
                                         ),
-                                      ),
-                                    ],
+                                        const SizedBox(width: 6),
+                                        Icon(
+                                          LucideIcons.chevronRight,
+                                          size: 16,
+                                          color: p.textMuted
+                                              .withValues(alpha: 0.65),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                );
+                              },
                             ),
-                          ),
-                        );
-                      },
+                        ],
+                      ),
                     ),
                   ),
               ],
@@ -494,31 +498,14 @@ class _BookDetailPanelState extends ConsumerState<_BookDetailPanel> {
                                   IconButton(
                                     tooltip: '删除藏书',
                                     onPressed: () async {
-                                      final ok = await showDialog<bool>(
-                                        context: context,
-                                        builder: (ctx) => AlertDialog(
-                                          title: const Text('删除这本藏书？'),
-                                          content: Text(
-                                            '删除《${book.title}》将同步移除其所有读书笔记。',
-                                          ),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () =>
-                                                  Navigator.pop(ctx, false),
-                                              child: const Text('取消'),
-                                            ),
-                                            FilledButton(
-                                              style: FilledButton.styleFrom(
-                                                backgroundColor: p.toneConflict,
-                                              ),
-                                              onPressed: () =>
-                                                  Navigator.pop(ctx, true),
-                                              child: const Text('删除'),
-                                            ),
-                                          ],
-                                        ),
+                                      final ok = await showAppleConfirmDialog(
+                                        context,
+                                        title: '删除这本藏书？',
+                                        content: '删除《${book.title}》将同步移除其所有读书笔记。',
+                                        confirmLabel: '删除',
+                                        isDestructive: true,
                                       );
-                                      if (ok == true) {
+                                      if (ok) {
                                         await ref
                                             .read(databaseProvider)
                                             .deleteBook(book.id);

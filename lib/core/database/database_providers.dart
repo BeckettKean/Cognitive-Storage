@@ -16,10 +16,10 @@ final dbInitProvider = FutureProvider<void>((ref) async {
   await db.ensureInitialized();
 });
 
-/// Theme mode state (Default: Apple Pure Light; 1-click toggle to Apple Pro Dark)
+/// Theme mode state (Follows system Light/Dark by default per Apple HIG `dark-mode.md`)
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
-  ThemeMode build() => ThemeMode.light;
+  ThemeMode build() => ThemeMode.system;
 
   void toggle() {
     state = state == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
@@ -207,4 +207,56 @@ final allBookNotesStreamProvider = StreamProvider<List<BookNote>>((ref) {
 final bookNotesStreamProvider =
     StreamProvider.family<List<BookNote>, int>((ref, bookId) {
   return ref.watch(databaseProvider).watchBookNotesForBook(bookId);
+});
+
+// ==================== MODULE 7: ANALYSIS STREAMS ====================
+
+class SelectedAnalysisTopicIdNotifier extends Notifier<int?> {
+  @override
+  int? build() => null;
+  void select(int? id) => state = id;
+}
+
+final selectedAnalysisTopicIdProvider =
+    NotifierProvider<SelectedAnalysisTopicIdNotifier, int?>(
+  SelectedAnalysisTopicIdNotifier.new,
+);
+
+final analysisTopicsStreamProvider = StreamProvider<List<AnalysisTopic>>((ref) {
+  return ref.watch(databaseProvider).watchAnalysisTopics();
+});
+
+final analysisInfoItemsStreamProvider =
+    StreamProvider.family<List<AnalysisInfoItem>, int>((ref, topicId) {
+  return ref.watch(databaseProvider).watchAnalysisInfoItems(topicId);
+});
+
+final allAnalysisArticlesStreamProvider =
+    StreamProvider<List<AnalysisArticle>>((ref) {
+  return ref.watch(databaseProvider).watchAllAnalysisArticles();
+});
+
+final analysisArticlesStreamProvider =
+    StreamProvider.family<List<AnalysisArticle>, int>((ref, topicId) {
+  return ref.watch(databaseProvider).watchAnalysisArticlesForTopic(topicId);
+});
+
+final analysisPowerColumnsStreamProvider =
+    StreamProvider.family<List<AnalysisPowerColumn>, int>((ref, topicId) {
+  return ref.watch(databaseProvider).watchPowerColumns(topicId);
+});
+
+final analysisPowerRowsStreamProvider =
+    StreamProvider.family<List<AnalysisPowerRow>, int>((ref, topicId) {
+  return ref.watch(databaseProvider).watchPowerRows(topicId);
+});
+
+final analysisWhyNodesStreamProvider =
+    StreamProvider.family<List<AnalysisWhyNode>, int>((ref, topicId) {
+  return ref.watch(databaseProvider).watchWhyNodes(topicId);
+});
+
+final analysisEnabledModulesStreamProvider =
+    StreamProvider.family<List<String>, int>((ref, topicId) {
+  return ref.watch(databaseProvider).watchAnalysisEnabledModules(topicId);
 });

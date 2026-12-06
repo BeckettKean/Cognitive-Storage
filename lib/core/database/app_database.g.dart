@@ -8153,6 +8153,2544 @@ class BookNotesCompanion extends UpdateCompanion<BookNote> {
   }
 }
 
+class $AnalysisTopicsTable extends AnalysisTopics
+    with TableInfo<$AnalysisTopicsTable, AnalysisTopic> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AnalysisTopicsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _backgroundMeta = const VerificationMeta(
+    'background',
+  );
+  @override
+  late final GeneratedColumn<String> background = GeneratedColumn<String>(
+    'background',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    background,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'analysis_topics';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AnalysisTopic> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('background')) {
+      context.handle(
+        _backgroundMeta,
+        background.isAcceptableOrUnknown(data['background']!, _backgroundMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AnalysisTopic map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AnalysisTopic(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      background: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}background'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AnalysisTopicsTable createAlias(String alias) {
+    return $AnalysisTopicsTable(attachedDatabase, alias);
+  }
+}
+
+class AnalysisTopic extends DataClass implements Insertable<AnalysisTopic> {
+  final int id;
+  final String title;
+  final String background;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const AnalysisTopic({
+    required this.id,
+    required this.title,
+    required this.background,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['title'] = Variable<String>(title);
+    map['background'] = Variable<String>(background);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  AnalysisTopicsCompanion toCompanion(bool nullToAbsent) {
+    return AnalysisTopicsCompanion(
+      id: Value(id),
+      title: Value(title),
+      background: Value(background),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory AnalysisTopic.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AnalysisTopic(
+      id: serializer.fromJson<int>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      background: serializer.fromJson<String>(json['background']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'title': serializer.toJson<String>(title),
+      'background': serializer.toJson<String>(background),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  AnalysisTopic copyWith({
+    int? id,
+    String? title,
+    String? background,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => AnalysisTopic(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    background: background ?? this.background,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  AnalysisTopic copyWithCompanion(AnalysisTopicsCompanion data) {
+    return AnalysisTopic(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      background: data.background.present
+          ? data.background.value
+          : this.background,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnalysisTopic(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('background: $background, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, title, background, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AnalysisTopic &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.background == this.background &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class AnalysisTopicsCompanion extends UpdateCompanion<AnalysisTopic> {
+  final Value<int> id;
+  final Value<String> title;
+  final Value<String> background;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const AnalysisTopicsCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.background = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  AnalysisTopicsCompanion.insert({
+    this.id = const Value.absent(),
+    required String title,
+    this.background = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : title = Value(title);
+  static Insertable<AnalysisTopic> custom({
+    Expression<int>? id,
+    Expression<String>? title,
+    Expression<String>? background,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (background != null) 'background': background,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  AnalysisTopicsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? title,
+    Value<String>? background,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return AnalysisTopicsCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      background: background ?? this.background,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (background.present) {
+      map['background'] = Variable<String>(background.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnalysisTopicsCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('background: $background, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AnalysisInfoItemsTable extends AnalysisInfoItems
+    with TableInfo<$AnalysisInfoItemsTable, AnalysisInfoItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AnalysisInfoItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _topicIdMeta = const VerificationMeta(
+    'topicId',
+  );
+  @override
+  late final GeneratedColumn<int> topicId = GeneratedColumn<int>(
+    'topic_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES analysis_topics (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _itemTypeMeta = const VerificationMeta(
+    'itemType',
+  );
+  @override
+  late final GeneratedColumn<String> itemType = GeneratedColumn<String>(
+    'item_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    topicId,
+    itemType,
+    content,
+    sortOrder,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'analysis_info_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AnalysisInfoItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('topic_id')) {
+      context.handle(
+        _topicIdMeta,
+        topicId.isAcceptableOrUnknown(data['topic_id']!, _topicIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_topicIdMeta);
+    }
+    if (data.containsKey('item_type')) {
+      context.handle(
+        _itemTypeMeta,
+        itemType.isAcceptableOrUnknown(data['item_type']!, _itemTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemTypeMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AnalysisInfoItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AnalysisInfoItem(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      topicId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}topic_id'],
+      )!,
+      itemType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_type'],
+      )!,
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AnalysisInfoItemsTable createAlias(String alias) {
+    return $AnalysisInfoItemsTable(attachedDatabase, alias);
+  }
+}
+
+class AnalysisInfoItem extends DataClass
+    implements Insertable<AnalysisInfoItem> {
+  final int id;
+  final int topicId;
+  final String itemType;
+  final String content;
+  final int sortOrder;
+  final DateTime createdAt;
+  const AnalysisInfoItem({
+    required this.id,
+    required this.topicId,
+    required this.itemType,
+    required this.content,
+    required this.sortOrder,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['topic_id'] = Variable<int>(topicId);
+    map['item_type'] = Variable<String>(itemType);
+    map['content'] = Variable<String>(content);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  AnalysisInfoItemsCompanion toCompanion(bool nullToAbsent) {
+    return AnalysisInfoItemsCompanion(
+      id: Value(id),
+      topicId: Value(topicId),
+      itemType: Value(itemType),
+      content: Value(content),
+      sortOrder: Value(sortOrder),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory AnalysisInfoItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AnalysisInfoItem(
+      id: serializer.fromJson<int>(json['id']),
+      topicId: serializer.fromJson<int>(json['topicId']),
+      itemType: serializer.fromJson<String>(json['itemType']),
+      content: serializer.fromJson<String>(json['content']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'topicId': serializer.toJson<int>(topicId),
+      'itemType': serializer.toJson<String>(itemType),
+      'content': serializer.toJson<String>(content),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  AnalysisInfoItem copyWith({
+    int? id,
+    int? topicId,
+    String? itemType,
+    String? content,
+    int? sortOrder,
+    DateTime? createdAt,
+  }) => AnalysisInfoItem(
+    id: id ?? this.id,
+    topicId: topicId ?? this.topicId,
+    itemType: itemType ?? this.itemType,
+    content: content ?? this.content,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  AnalysisInfoItem copyWithCompanion(AnalysisInfoItemsCompanion data) {
+    return AnalysisInfoItem(
+      id: data.id.present ? data.id.value : this.id,
+      topicId: data.topicId.present ? data.topicId.value : this.topicId,
+      itemType: data.itemType.present ? data.itemType.value : this.itemType,
+      content: data.content.present ? data.content.value : this.content,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnalysisInfoItem(')
+          ..write('id: $id, ')
+          ..write('topicId: $topicId, ')
+          ..write('itemType: $itemType, ')
+          ..write('content: $content, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, topicId, itemType, content, sortOrder, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AnalysisInfoItem &&
+          other.id == this.id &&
+          other.topicId == this.topicId &&
+          other.itemType == this.itemType &&
+          other.content == this.content &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAt == this.createdAt);
+}
+
+class AnalysisInfoItemsCompanion extends UpdateCompanion<AnalysisInfoItem> {
+  final Value<int> id;
+  final Value<int> topicId;
+  final Value<String> itemType;
+  final Value<String> content;
+  final Value<int> sortOrder;
+  final Value<DateTime> createdAt;
+  const AnalysisInfoItemsCompanion({
+    this.id = const Value.absent(),
+    this.topicId = const Value.absent(),
+    this.itemType = const Value.absent(),
+    this.content = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  AnalysisInfoItemsCompanion.insert({
+    this.id = const Value.absent(),
+    required int topicId,
+    required String itemType,
+    required String content,
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : topicId = Value(topicId),
+       itemType = Value(itemType),
+       content = Value(content);
+  static Insertable<AnalysisInfoItem> custom({
+    Expression<int>? id,
+    Expression<int>? topicId,
+    Expression<String>? itemType,
+    Expression<String>? content,
+    Expression<int>? sortOrder,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (topicId != null) 'topic_id': topicId,
+      if (itemType != null) 'item_type': itemType,
+      if (content != null) 'content': content,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  AnalysisInfoItemsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? topicId,
+    Value<String>? itemType,
+    Value<String>? content,
+    Value<int>? sortOrder,
+    Value<DateTime>? createdAt,
+  }) {
+    return AnalysisInfoItemsCompanion(
+      id: id ?? this.id,
+      topicId: topicId ?? this.topicId,
+      itemType: itemType ?? this.itemType,
+      content: content ?? this.content,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (topicId.present) {
+      map['topic_id'] = Variable<int>(topicId.value);
+    }
+    if (itemType.present) {
+      map['item_type'] = Variable<String>(itemType.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnalysisInfoItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('topicId: $topicId, ')
+          ..write('itemType: $itemType, ')
+          ..write('content: $content, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AnalysisArticlesTable extends AnalysisArticles
+    with TableInfo<$AnalysisArticlesTable, AnalysisArticle> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AnalysisArticlesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _topicIdMeta = const VerificationMeta(
+    'topicId',
+  );
+  @override
+  late final GeneratedColumn<int> topicId = GeneratedColumn<int>(
+    'topic_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES analysis_topics (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _slotAMeta = const VerificationMeta('slotA');
+  @override
+  late final GeneratedColumn<String> slotA = GeneratedColumn<String>(
+    'slot_a',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _slotBMeta = const VerificationMeta('slotB');
+  @override
+  late final GeneratedColumn<String> slotB = GeneratedColumn<String>(
+    'slot_b',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _slotCMeta = const VerificationMeta('slotC');
+  @override
+  late final GeneratedColumn<String> slotC = GeneratedColumn<String>(
+    'slot_c',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _endgameIndexMeta = const VerificationMeta(
+    'endgameIndex',
+  );
+  @override
+  late final GeneratedColumn<int> endgameIndex = GeneratedColumn<int>(
+    'endgame_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    topicId,
+    kind,
+    slotA,
+    slotB,
+    slotC,
+    endgameIndex,
+    content,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'analysis_articles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AnalysisArticle> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('topic_id')) {
+      context.handle(
+        _topicIdMeta,
+        topicId.isAcceptableOrUnknown(data['topic_id']!, _topicIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_topicIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('slot_a')) {
+      context.handle(
+        _slotAMeta,
+        slotA.isAcceptableOrUnknown(data['slot_a']!, _slotAMeta),
+      );
+    }
+    if (data.containsKey('slot_b')) {
+      context.handle(
+        _slotBMeta,
+        slotB.isAcceptableOrUnknown(data['slot_b']!, _slotBMeta),
+      );
+    }
+    if (data.containsKey('slot_c')) {
+      context.handle(
+        _slotCMeta,
+        slotC.isAcceptableOrUnknown(data['slot_c']!, _slotCMeta),
+      );
+    }
+    if (data.containsKey('endgame_index')) {
+      context.handle(
+        _endgameIndexMeta,
+        endgameIndex.isAcceptableOrUnknown(
+          data['endgame_index']!,
+          _endgameIndexMeta,
+        ),
+      );
+    }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AnalysisArticle map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AnalysisArticle(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      topicId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}topic_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      slotA: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}slot_a'],
+      )!,
+      slotB: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}slot_b'],
+      )!,
+      slotC: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}slot_c'],
+      )!,
+      endgameIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}endgame_index'],
+      )!,
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AnalysisArticlesTable createAlias(String alias) {
+    return $AnalysisArticlesTable(attachedDatabase, alias);
+  }
+}
+
+class AnalysisArticle extends DataClass implements Insertable<AnalysisArticle> {
+  final int id;
+  final int topicId;
+  final String kind;
+  final String slotA;
+  final String slotB;
+  final String slotC;
+  final int endgameIndex;
+  final String content;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const AnalysisArticle({
+    required this.id,
+    required this.topicId,
+    required this.kind,
+    required this.slotA,
+    required this.slotB,
+    required this.slotC,
+    required this.endgameIndex,
+    required this.content,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['topic_id'] = Variable<int>(topicId);
+    map['kind'] = Variable<String>(kind);
+    map['slot_a'] = Variable<String>(slotA);
+    map['slot_b'] = Variable<String>(slotB);
+    map['slot_c'] = Variable<String>(slotC);
+    map['endgame_index'] = Variable<int>(endgameIndex);
+    map['content'] = Variable<String>(content);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  AnalysisArticlesCompanion toCompanion(bool nullToAbsent) {
+    return AnalysisArticlesCompanion(
+      id: Value(id),
+      topicId: Value(topicId),
+      kind: Value(kind),
+      slotA: Value(slotA),
+      slotB: Value(slotB),
+      slotC: Value(slotC),
+      endgameIndex: Value(endgameIndex),
+      content: Value(content),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory AnalysisArticle.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AnalysisArticle(
+      id: serializer.fromJson<int>(json['id']),
+      topicId: serializer.fromJson<int>(json['topicId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      slotA: serializer.fromJson<String>(json['slotA']),
+      slotB: serializer.fromJson<String>(json['slotB']),
+      slotC: serializer.fromJson<String>(json['slotC']),
+      endgameIndex: serializer.fromJson<int>(json['endgameIndex']),
+      content: serializer.fromJson<String>(json['content']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'topicId': serializer.toJson<int>(topicId),
+      'kind': serializer.toJson<String>(kind),
+      'slotA': serializer.toJson<String>(slotA),
+      'slotB': serializer.toJson<String>(slotB),
+      'slotC': serializer.toJson<String>(slotC),
+      'endgameIndex': serializer.toJson<int>(endgameIndex),
+      'content': serializer.toJson<String>(content),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  AnalysisArticle copyWith({
+    int? id,
+    int? topicId,
+    String? kind,
+    String? slotA,
+    String? slotB,
+    String? slotC,
+    int? endgameIndex,
+    String? content,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => AnalysisArticle(
+    id: id ?? this.id,
+    topicId: topicId ?? this.topicId,
+    kind: kind ?? this.kind,
+    slotA: slotA ?? this.slotA,
+    slotB: slotB ?? this.slotB,
+    slotC: slotC ?? this.slotC,
+    endgameIndex: endgameIndex ?? this.endgameIndex,
+    content: content ?? this.content,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  AnalysisArticle copyWithCompanion(AnalysisArticlesCompanion data) {
+    return AnalysisArticle(
+      id: data.id.present ? data.id.value : this.id,
+      topicId: data.topicId.present ? data.topicId.value : this.topicId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      slotA: data.slotA.present ? data.slotA.value : this.slotA,
+      slotB: data.slotB.present ? data.slotB.value : this.slotB,
+      slotC: data.slotC.present ? data.slotC.value : this.slotC,
+      endgameIndex: data.endgameIndex.present
+          ? data.endgameIndex.value
+          : this.endgameIndex,
+      content: data.content.present ? data.content.value : this.content,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnalysisArticle(')
+          ..write('id: $id, ')
+          ..write('topicId: $topicId, ')
+          ..write('kind: $kind, ')
+          ..write('slotA: $slotA, ')
+          ..write('slotB: $slotB, ')
+          ..write('slotC: $slotC, ')
+          ..write('endgameIndex: $endgameIndex, ')
+          ..write('content: $content, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    topicId,
+    kind,
+    slotA,
+    slotB,
+    slotC,
+    endgameIndex,
+    content,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AnalysisArticle &&
+          other.id == this.id &&
+          other.topicId == this.topicId &&
+          other.kind == this.kind &&
+          other.slotA == this.slotA &&
+          other.slotB == this.slotB &&
+          other.slotC == this.slotC &&
+          other.endgameIndex == this.endgameIndex &&
+          other.content == this.content &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class AnalysisArticlesCompanion extends UpdateCompanion<AnalysisArticle> {
+  final Value<int> id;
+  final Value<int> topicId;
+  final Value<String> kind;
+  final Value<String> slotA;
+  final Value<String> slotB;
+  final Value<String> slotC;
+  final Value<int> endgameIndex;
+  final Value<String> content;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const AnalysisArticlesCompanion({
+    this.id = const Value.absent(),
+    this.topicId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.slotA = const Value.absent(),
+    this.slotB = const Value.absent(),
+    this.slotC = const Value.absent(),
+    this.endgameIndex = const Value.absent(),
+    this.content = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  AnalysisArticlesCompanion.insert({
+    this.id = const Value.absent(),
+    required int topicId,
+    required String kind,
+    this.slotA = const Value.absent(),
+    this.slotB = const Value.absent(),
+    this.slotC = const Value.absent(),
+    this.endgameIndex = const Value.absent(),
+    this.content = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : topicId = Value(topicId),
+       kind = Value(kind);
+  static Insertable<AnalysisArticle> custom({
+    Expression<int>? id,
+    Expression<int>? topicId,
+    Expression<String>? kind,
+    Expression<String>? slotA,
+    Expression<String>? slotB,
+    Expression<String>? slotC,
+    Expression<int>? endgameIndex,
+    Expression<String>? content,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (topicId != null) 'topic_id': topicId,
+      if (kind != null) 'kind': kind,
+      if (slotA != null) 'slot_a': slotA,
+      if (slotB != null) 'slot_b': slotB,
+      if (slotC != null) 'slot_c': slotC,
+      if (endgameIndex != null) 'endgame_index': endgameIndex,
+      if (content != null) 'content': content,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  AnalysisArticlesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? topicId,
+    Value<String>? kind,
+    Value<String>? slotA,
+    Value<String>? slotB,
+    Value<String>? slotC,
+    Value<int>? endgameIndex,
+    Value<String>? content,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return AnalysisArticlesCompanion(
+      id: id ?? this.id,
+      topicId: topicId ?? this.topicId,
+      kind: kind ?? this.kind,
+      slotA: slotA ?? this.slotA,
+      slotB: slotB ?? this.slotB,
+      slotC: slotC ?? this.slotC,
+      endgameIndex: endgameIndex ?? this.endgameIndex,
+      content: content ?? this.content,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (topicId.present) {
+      map['topic_id'] = Variable<int>(topicId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (slotA.present) {
+      map['slot_a'] = Variable<String>(slotA.value);
+    }
+    if (slotB.present) {
+      map['slot_b'] = Variable<String>(slotB.value);
+    }
+    if (slotC.present) {
+      map['slot_c'] = Variable<String>(slotC.value);
+    }
+    if (endgameIndex.present) {
+      map['endgame_index'] = Variable<int>(endgameIndex.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnalysisArticlesCompanion(')
+          ..write('id: $id, ')
+          ..write('topicId: $topicId, ')
+          ..write('kind: $kind, ')
+          ..write('slotA: $slotA, ')
+          ..write('slotB: $slotB, ')
+          ..write('slotC: $slotC, ')
+          ..write('endgameIndex: $endgameIndex, ')
+          ..write('content: $content, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AnalysisPowerColumnsTable extends AnalysisPowerColumns
+    with TableInfo<$AnalysisPowerColumnsTable, AnalysisPowerColumn> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AnalysisPowerColumnsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _topicIdMeta = const VerificationMeta(
+    'topicId',
+  );
+  @override
+  late final GeneratedColumn<int> topicId = GeneratedColumn<int>(
+    'topic_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES analysis_topics (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isPrimaryMeta = const VerificationMeta(
+    'isPrimary',
+  );
+  @override
+  late final GeneratedColumn<bool> isPrimary = GeneratedColumn<bool>(
+    'is_primary',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_primary" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    topicId,
+    name,
+    sortOrder,
+    isPrimary,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'analysis_power_columns';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AnalysisPowerColumn> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('topic_id')) {
+      context.handle(
+        _topicIdMeta,
+        topicId.isAcceptableOrUnknown(data['topic_id']!, _topicIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_topicIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('is_primary')) {
+      context.handle(
+        _isPrimaryMeta,
+        isPrimary.isAcceptableOrUnknown(data['is_primary']!, _isPrimaryMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AnalysisPowerColumn map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AnalysisPowerColumn(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      topicId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}topic_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      isPrimary: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_primary'],
+      )!,
+    );
+  }
+
+  @override
+  $AnalysisPowerColumnsTable createAlias(String alias) {
+    return $AnalysisPowerColumnsTable(attachedDatabase, alias);
+  }
+}
+
+class AnalysisPowerColumn extends DataClass
+    implements Insertable<AnalysisPowerColumn> {
+  final int id;
+  final int topicId;
+  final String name;
+  final int sortOrder;
+  final bool isPrimary;
+  const AnalysisPowerColumn({
+    required this.id,
+    required this.topicId,
+    required this.name,
+    required this.sortOrder,
+    required this.isPrimary,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['topic_id'] = Variable<int>(topicId);
+    map['name'] = Variable<String>(name);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['is_primary'] = Variable<bool>(isPrimary);
+    return map;
+  }
+
+  AnalysisPowerColumnsCompanion toCompanion(bool nullToAbsent) {
+    return AnalysisPowerColumnsCompanion(
+      id: Value(id),
+      topicId: Value(topicId),
+      name: Value(name),
+      sortOrder: Value(sortOrder),
+      isPrimary: Value(isPrimary),
+    );
+  }
+
+  factory AnalysisPowerColumn.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AnalysisPowerColumn(
+      id: serializer.fromJson<int>(json['id']),
+      topicId: serializer.fromJson<int>(json['topicId']),
+      name: serializer.fromJson<String>(json['name']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      isPrimary: serializer.fromJson<bool>(json['isPrimary']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'topicId': serializer.toJson<int>(topicId),
+      'name': serializer.toJson<String>(name),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'isPrimary': serializer.toJson<bool>(isPrimary),
+    };
+  }
+
+  AnalysisPowerColumn copyWith({
+    int? id,
+    int? topicId,
+    String? name,
+    int? sortOrder,
+    bool? isPrimary,
+  }) => AnalysisPowerColumn(
+    id: id ?? this.id,
+    topicId: topicId ?? this.topicId,
+    name: name ?? this.name,
+    sortOrder: sortOrder ?? this.sortOrder,
+    isPrimary: isPrimary ?? this.isPrimary,
+  );
+  AnalysisPowerColumn copyWithCompanion(AnalysisPowerColumnsCompanion data) {
+    return AnalysisPowerColumn(
+      id: data.id.present ? data.id.value : this.id,
+      topicId: data.topicId.present ? data.topicId.value : this.topicId,
+      name: data.name.present ? data.name.value : this.name,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      isPrimary: data.isPrimary.present ? data.isPrimary.value : this.isPrimary,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnalysisPowerColumn(')
+          ..write('id: $id, ')
+          ..write('topicId: $topicId, ')
+          ..write('name: $name, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isPrimary: $isPrimary')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, topicId, name, sortOrder, isPrimary);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AnalysisPowerColumn &&
+          other.id == this.id &&
+          other.topicId == this.topicId &&
+          other.name == this.name &&
+          other.sortOrder == this.sortOrder &&
+          other.isPrimary == this.isPrimary);
+}
+
+class AnalysisPowerColumnsCompanion
+    extends UpdateCompanion<AnalysisPowerColumn> {
+  final Value<int> id;
+  final Value<int> topicId;
+  final Value<String> name;
+  final Value<int> sortOrder;
+  final Value<bool> isPrimary;
+  const AnalysisPowerColumnsCompanion({
+    this.id = const Value.absent(),
+    this.topicId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.isPrimary = const Value.absent(),
+  });
+  AnalysisPowerColumnsCompanion.insert({
+    this.id = const Value.absent(),
+    required int topicId,
+    required String name,
+    this.sortOrder = const Value.absent(),
+    this.isPrimary = const Value.absent(),
+  }) : topicId = Value(topicId),
+       name = Value(name);
+  static Insertable<AnalysisPowerColumn> custom({
+    Expression<int>? id,
+    Expression<int>? topicId,
+    Expression<String>? name,
+    Expression<int>? sortOrder,
+    Expression<bool>? isPrimary,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (topicId != null) 'topic_id': topicId,
+      if (name != null) 'name': name,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (isPrimary != null) 'is_primary': isPrimary,
+    });
+  }
+
+  AnalysisPowerColumnsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? topicId,
+    Value<String>? name,
+    Value<int>? sortOrder,
+    Value<bool>? isPrimary,
+  }) {
+    return AnalysisPowerColumnsCompanion(
+      id: id ?? this.id,
+      topicId: topicId ?? this.topicId,
+      name: name ?? this.name,
+      sortOrder: sortOrder ?? this.sortOrder,
+      isPrimary: isPrimary ?? this.isPrimary,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (topicId.present) {
+      map['topic_id'] = Variable<int>(topicId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (isPrimary.present) {
+      map['is_primary'] = Variable<bool>(isPrimary.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnalysisPowerColumnsCompanion(')
+          ..write('id: $id, ')
+          ..write('topicId: $topicId, ')
+          ..write('name: $name, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isPrimary: $isPrimary')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AnalysisPowerRowsTable extends AnalysisPowerRows
+    with TableInfo<$AnalysisPowerRowsTable, AnalysisPowerRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AnalysisPowerRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _topicIdMeta = const VerificationMeta(
+    'topicId',
+  );
+  @override
+  late final GeneratedColumn<int> topicId = GeneratedColumn<int>(
+    'topic_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES analysis_topics (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _characterNameMeta = const VerificationMeta(
+    'characterName',
+  );
+  @override
+  late final GeneratedColumn<String> characterName = GeneratedColumn<String>(
+    'character_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _cellsJsonMeta = const VerificationMeta(
+    'cellsJson',
+  );
+  @override
+  late final GeneratedColumn<String> cellsJson = GeneratedColumn<String>(
+    'cells_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    topicId,
+    characterName,
+    cellsJson,
+    sortOrder,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'analysis_power_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AnalysisPowerRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('topic_id')) {
+      context.handle(
+        _topicIdMeta,
+        topicId.isAcceptableOrUnknown(data['topic_id']!, _topicIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_topicIdMeta);
+    }
+    if (data.containsKey('character_name')) {
+      context.handle(
+        _characterNameMeta,
+        characterName.isAcceptableOrUnknown(
+          data['character_name']!,
+          _characterNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cells_json')) {
+      context.handle(
+        _cellsJsonMeta,
+        cellsJson.isAcceptableOrUnknown(data['cells_json']!, _cellsJsonMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AnalysisPowerRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AnalysisPowerRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      topicId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}topic_id'],
+      )!,
+      characterName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}character_name'],
+      )!,
+      cellsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cells_json'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AnalysisPowerRowsTable createAlias(String alias) {
+    return $AnalysisPowerRowsTable(attachedDatabase, alias);
+  }
+}
+
+class AnalysisPowerRow extends DataClass
+    implements Insertable<AnalysisPowerRow> {
+  final int id;
+  final int topicId;
+  final String characterName;
+  final String cellsJson;
+  final int sortOrder;
+  final DateTime createdAt;
+  const AnalysisPowerRow({
+    required this.id,
+    required this.topicId,
+    required this.characterName,
+    required this.cellsJson,
+    required this.sortOrder,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['topic_id'] = Variable<int>(topicId);
+    map['character_name'] = Variable<String>(characterName);
+    map['cells_json'] = Variable<String>(cellsJson);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  AnalysisPowerRowsCompanion toCompanion(bool nullToAbsent) {
+    return AnalysisPowerRowsCompanion(
+      id: Value(id),
+      topicId: Value(topicId),
+      characterName: Value(characterName),
+      cellsJson: Value(cellsJson),
+      sortOrder: Value(sortOrder),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory AnalysisPowerRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AnalysisPowerRow(
+      id: serializer.fromJson<int>(json['id']),
+      topicId: serializer.fromJson<int>(json['topicId']),
+      characterName: serializer.fromJson<String>(json['characterName']),
+      cellsJson: serializer.fromJson<String>(json['cellsJson']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'topicId': serializer.toJson<int>(topicId),
+      'characterName': serializer.toJson<String>(characterName),
+      'cellsJson': serializer.toJson<String>(cellsJson),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  AnalysisPowerRow copyWith({
+    int? id,
+    int? topicId,
+    String? characterName,
+    String? cellsJson,
+    int? sortOrder,
+    DateTime? createdAt,
+  }) => AnalysisPowerRow(
+    id: id ?? this.id,
+    topicId: topicId ?? this.topicId,
+    characterName: characterName ?? this.characterName,
+    cellsJson: cellsJson ?? this.cellsJson,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  AnalysisPowerRow copyWithCompanion(AnalysisPowerRowsCompanion data) {
+    return AnalysisPowerRow(
+      id: data.id.present ? data.id.value : this.id,
+      topicId: data.topicId.present ? data.topicId.value : this.topicId,
+      characterName: data.characterName.present
+          ? data.characterName.value
+          : this.characterName,
+      cellsJson: data.cellsJson.present ? data.cellsJson.value : this.cellsJson,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnalysisPowerRow(')
+          ..write('id: $id, ')
+          ..write('topicId: $topicId, ')
+          ..write('characterName: $characterName, ')
+          ..write('cellsJson: $cellsJson, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, topicId, characterName, cellsJson, sortOrder, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AnalysisPowerRow &&
+          other.id == this.id &&
+          other.topicId == this.topicId &&
+          other.characterName == this.characterName &&
+          other.cellsJson == this.cellsJson &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAt == this.createdAt);
+}
+
+class AnalysisPowerRowsCompanion extends UpdateCompanion<AnalysisPowerRow> {
+  final Value<int> id;
+  final Value<int> topicId;
+  final Value<String> characterName;
+  final Value<String> cellsJson;
+  final Value<int> sortOrder;
+  final Value<DateTime> createdAt;
+  const AnalysisPowerRowsCompanion({
+    this.id = const Value.absent(),
+    this.topicId = const Value.absent(),
+    this.characterName = const Value.absent(),
+    this.cellsJson = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  AnalysisPowerRowsCompanion.insert({
+    this.id = const Value.absent(),
+    required int topicId,
+    this.characterName = const Value.absent(),
+    this.cellsJson = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : topicId = Value(topicId);
+  static Insertable<AnalysisPowerRow> custom({
+    Expression<int>? id,
+    Expression<int>? topicId,
+    Expression<String>? characterName,
+    Expression<String>? cellsJson,
+    Expression<int>? sortOrder,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (topicId != null) 'topic_id': topicId,
+      if (characterName != null) 'character_name': characterName,
+      if (cellsJson != null) 'cells_json': cellsJson,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  AnalysisPowerRowsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? topicId,
+    Value<String>? characterName,
+    Value<String>? cellsJson,
+    Value<int>? sortOrder,
+    Value<DateTime>? createdAt,
+  }) {
+    return AnalysisPowerRowsCompanion(
+      id: id ?? this.id,
+      topicId: topicId ?? this.topicId,
+      characterName: characterName ?? this.characterName,
+      cellsJson: cellsJson ?? this.cellsJson,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (topicId.present) {
+      map['topic_id'] = Variable<int>(topicId.value);
+    }
+    if (characterName.present) {
+      map['character_name'] = Variable<String>(characterName.value);
+    }
+    if (cellsJson.present) {
+      map['cells_json'] = Variable<String>(cellsJson.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnalysisPowerRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('topicId: $topicId, ')
+          ..write('characterName: $characterName, ')
+          ..write('cellsJson: $cellsJson, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AnalysisWhyNodesTable extends AnalysisWhyNodes
+    with TableInfo<$AnalysisWhyNodesTable, AnalysisWhyNode> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AnalysisWhyNodesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _topicIdMeta = const VerificationMeta(
+    'topicId',
+  );
+  @override
+  late final GeneratedColumn<int> topicId = GeneratedColumn<int>(
+    'topic_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES analysis_topics (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<int> parentId = GeneratedColumn<int>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES analysis_why_nodes (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _questionMeta = const VerificationMeta(
+    'question',
+  );
+  @override
+  late final GeneratedColumn<String> question = GeneratedColumn<String>(
+    'question',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _answerMeta = const VerificationMeta('answer');
+  @override
+  late final GeneratedColumn<String> answer = GeneratedColumn<String>(
+    'answer',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    topicId,
+    parentId,
+    question,
+    answer,
+    sortOrder,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'analysis_why_nodes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AnalysisWhyNode> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('topic_id')) {
+      context.handle(
+        _topicIdMeta,
+        topicId.isAcceptableOrUnknown(data['topic_id']!, _topicIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_topicIdMeta);
+    }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
+      );
+    }
+    if (data.containsKey('question')) {
+      context.handle(
+        _questionMeta,
+        question.isAcceptableOrUnknown(data['question']!, _questionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionMeta);
+    }
+    if (data.containsKey('answer')) {
+      context.handle(
+        _answerMeta,
+        answer.isAcceptableOrUnknown(data['answer']!, _answerMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AnalysisWhyNode map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AnalysisWhyNode(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      topicId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}topic_id'],
+      )!,
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}parent_id'],
+      ),
+      question: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question'],
+      )!,
+      answer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}answer'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AnalysisWhyNodesTable createAlias(String alias) {
+    return $AnalysisWhyNodesTable(attachedDatabase, alias);
+  }
+}
+
+class AnalysisWhyNode extends DataClass implements Insertable<AnalysisWhyNode> {
+  final int id;
+  final int topicId;
+  final int? parentId;
+  final String question;
+  final String answer;
+  final int sortOrder;
+  final DateTime createdAt;
+  const AnalysisWhyNode({
+    required this.id,
+    required this.topicId,
+    this.parentId,
+    required this.question,
+    required this.answer,
+    required this.sortOrder,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['topic_id'] = Variable<int>(topicId);
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<int>(parentId);
+    }
+    map['question'] = Variable<String>(question);
+    map['answer'] = Variable<String>(answer);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  AnalysisWhyNodesCompanion toCompanion(bool nullToAbsent) {
+    return AnalysisWhyNodesCompanion(
+      id: Value(id),
+      topicId: Value(topicId),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
+      question: Value(question),
+      answer: Value(answer),
+      sortOrder: Value(sortOrder),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory AnalysisWhyNode.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AnalysisWhyNode(
+      id: serializer.fromJson<int>(json['id']),
+      topicId: serializer.fromJson<int>(json['topicId']),
+      parentId: serializer.fromJson<int?>(json['parentId']),
+      question: serializer.fromJson<String>(json['question']),
+      answer: serializer.fromJson<String>(json['answer']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'topicId': serializer.toJson<int>(topicId),
+      'parentId': serializer.toJson<int?>(parentId),
+      'question': serializer.toJson<String>(question),
+      'answer': serializer.toJson<String>(answer),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  AnalysisWhyNode copyWith({
+    int? id,
+    int? topicId,
+    Value<int?> parentId = const Value.absent(),
+    String? question,
+    String? answer,
+    int? sortOrder,
+    DateTime? createdAt,
+  }) => AnalysisWhyNode(
+    id: id ?? this.id,
+    topicId: topicId ?? this.topicId,
+    parentId: parentId.present ? parentId.value : this.parentId,
+    question: question ?? this.question,
+    answer: answer ?? this.answer,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  AnalysisWhyNode copyWithCompanion(AnalysisWhyNodesCompanion data) {
+    return AnalysisWhyNode(
+      id: data.id.present ? data.id.value : this.id,
+      topicId: data.topicId.present ? data.topicId.value : this.topicId,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
+      question: data.question.present ? data.question.value : this.question,
+      answer: data.answer.present ? data.answer.value : this.answer,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnalysisWhyNode(')
+          ..write('id: $id, ')
+          ..write('topicId: $topicId, ')
+          ..write('parentId: $parentId, ')
+          ..write('question: $question, ')
+          ..write('answer: $answer, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    topicId,
+    parentId,
+    question,
+    answer,
+    sortOrder,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AnalysisWhyNode &&
+          other.id == this.id &&
+          other.topicId == this.topicId &&
+          other.parentId == this.parentId &&
+          other.question == this.question &&
+          other.answer == this.answer &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAt == this.createdAt);
+}
+
+class AnalysisWhyNodesCompanion extends UpdateCompanion<AnalysisWhyNode> {
+  final Value<int> id;
+  final Value<int> topicId;
+  final Value<int?> parentId;
+  final Value<String> question;
+  final Value<String> answer;
+  final Value<int> sortOrder;
+  final Value<DateTime> createdAt;
+  const AnalysisWhyNodesCompanion({
+    this.id = const Value.absent(),
+    this.topicId = const Value.absent(),
+    this.parentId = const Value.absent(),
+    this.question = const Value.absent(),
+    this.answer = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  AnalysisWhyNodesCompanion.insert({
+    this.id = const Value.absent(),
+    required int topicId,
+    this.parentId = const Value.absent(),
+    required String question,
+    this.answer = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : topicId = Value(topicId),
+       question = Value(question);
+  static Insertable<AnalysisWhyNode> custom({
+    Expression<int>? id,
+    Expression<int>? topicId,
+    Expression<int>? parentId,
+    Expression<String>? question,
+    Expression<String>? answer,
+    Expression<int>? sortOrder,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (topicId != null) 'topic_id': topicId,
+      if (parentId != null) 'parent_id': parentId,
+      if (question != null) 'question': question,
+      if (answer != null) 'answer': answer,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  AnalysisWhyNodesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? topicId,
+    Value<int?>? parentId,
+    Value<String>? question,
+    Value<String>? answer,
+    Value<int>? sortOrder,
+    Value<DateTime>? createdAt,
+  }) {
+    return AnalysisWhyNodesCompanion(
+      id: id ?? this.id,
+      topicId: topicId ?? this.topicId,
+      parentId: parentId ?? this.parentId,
+      question: question ?? this.question,
+      answer: answer ?? this.answer,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (topicId.present) {
+      map['topic_id'] = Variable<int>(topicId.value);
+    }
+    if (parentId.present) {
+      map['parent_id'] = Variable<int>(parentId.value);
+    }
+    if (question.present) {
+      map['question'] = Variable<String>(question.value);
+    }
+    if (answer.present) {
+      map['answer'] = Variable<String>(answer.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnalysisWhyNodesCompanion(')
+          ..write('id: $id, ')
+          ..write('topicId: $topicId, ')
+          ..write('parentId: $parentId, ')
+          ..write('question: $question, ')
+          ..write('answer: $answer, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AppMetaTable extends AppMeta with TableInfo<$AppMetaTable, AppMetaData> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -8388,6 +10926,19 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AssetsTable assets = $AssetsTable(this);
   late final $BooksTable books = $BooksTable(this);
   late final $BookNotesTable bookNotes = $BookNotesTable(this);
+  late final $AnalysisTopicsTable analysisTopics = $AnalysisTopicsTable(this);
+  late final $AnalysisInfoItemsTable analysisInfoItems =
+      $AnalysisInfoItemsTable(this);
+  late final $AnalysisArticlesTable analysisArticles = $AnalysisArticlesTable(
+    this,
+  );
+  late final $AnalysisPowerColumnsTable analysisPowerColumns =
+      $AnalysisPowerColumnsTable(this);
+  late final $AnalysisPowerRowsTable analysisPowerRows =
+      $AnalysisPowerRowsTable(this);
+  late final $AnalysisWhyNodesTable analysisWhyNodes = $AnalysisWhyNodesTable(
+    this,
+  );
   late final $AppMetaTable appMeta = $AppMetaTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -8412,6 +10963,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     assets,
     books,
     bookNotes,
+    analysisTopics,
+    analysisInfoItems,
+    analysisArticles,
+    analysisPowerColumns,
+    analysisPowerRows,
+    analysisWhyNodes,
     appMeta,
   ];
   @override
@@ -8471,6 +11028,48 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('book_notes', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'analysis_topics',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('analysis_info_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'analysis_topics',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('analysis_articles', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'analysis_topics',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('analysis_power_columns', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'analysis_topics',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('analysis_power_rows', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'analysis_topics',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('analysis_why_nodes', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'analysis_why_nodes',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('analysis_why_nodes', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -14166,6 +16765,2578 @@ typedef $$BookNotesTableProcessedTableManager =
       BookNote,
       PrefetchHooks Function({bool bookId})
     >;
+typedef $$AnalysisTopicsTableCreateCompanionBuilder =
+    AnalysisTopicsCompanion Function({
+      Value<int> id,
+      required String title,
+      Value<String> background,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$AnalysisTopicsTableUpdateCompanionBuilder =
+    AnalysisTopicsCompanion Function({
+      Value<int> id,
+      Value<String> title,
+      Value<String> background,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+final class $$AnalysisTopicsTableReferences
+    extends BaseReferences<_$AppDatabase, $AnalysisTopicsTable, AnalysisTopic> {
+  $$AnalysisTopicsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$AnalysisInfoItemsTable, List<AnalysisInfoItem>>
+  _analysisInfoItemsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.analysisInfoItems,
+        aliasName: 'analysis_topics__id__analysis_info_items__topic_id',
+      );
+
+  $$AnalysisInfoItemsTableProcessedTableManager get analysisInfoItemsRefs {
+    final manager = $$AnalysisInfoItemsTableTableManager(
+      $_db,
+      $_db.analysisInfoItems,
+    ).filter((f) => f.topicId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _analysisInfoItemsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AnalysisArticlesTable, List<AnalysisArticle>>
+  _analysisArticlesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.analysisArticles,
+    aliasName: 'analysis_topics__id__analysis_articles__topic_id',
+  );
+
+  $$AnalysisArticlesTableProcessedTableManager get analysisArticlesRefs {
+    final manager = $$AnalysisArticlesTableTableManager(
+      $_db,
+      $_db.analysisArticles,
+    ).filter((f) => f.topicId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _analysisArticlesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $AnalysisPowerColumnsTable,
+    List<AnalysisPowerColumn>
+  >
+  _analysisPowerColumnsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.analysisPowerColumns,
+        aliasName: 'analysis_topics__id__analysis_power_columns__topic_id',
+      );
+
+  $$AnalysisPowerColumnsTableProcessedTableManager
+  get analysisPowerColumnsRefs {
+    final manager = $$AnalysisPowerColumnsTableTableManager(
+      $_db,
+      $_db.analysisPowerColumns,
+    ).filter((f) => f.topicId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _analysisPowerColumnsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AnalysisPowerRowsTable, List<AnalysisPowerRow>>
+  _analysisPowerRowsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.analysisPowerRows,
+        aliasName: 'analysis_topics__id__analysis_power_rows__topic_id',
+      );
+
+  $$AnalysisPowerRowsTableProcessedTableManager get analysisPowerRowsRefs {
+    final manager = $$AnalysisPowerRowsTableTableManager(
+      $_db,
+      $_db.analysisPowerRows,
+    ).filter((f) => f.topicId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _analysisPowerRowsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AnalysisWhyNodesTable, List<AnalysisWhyNode>>
+  _analysisWhyNodesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.analysisWhyNodes,
+    aliasName: 'analysis_topics__id__analysis_why_nodes__topic_id',
+  );
+
+  $$AnalysisWhyNodesTableProcessedTableManager get analysisWhyNodesRefs {
+    final manager = $$AnalysisWhyNodesTableTableManager(
+      $_db,
+      $_db.analysisWhyNodes,
+    ).filter((f) => f.topicId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _analysisWhyNodesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$AnalysisTopicsTableFilterComposer
+    extends Composer<_$AppDatabase, $AnalysisTopicsTable> {
+  $$AnalysisTopicsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get background => $composableBuilder(
+    column: $table.background,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> analysisInfoItemsRefs(
+    Expression<bool> Function($$AnalysisInfoItemsTableFilterComposer f) f,
+  ) {
+    final $$AnalysisInfoItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.analysisInfoItems,
+      getReferencedColumn: (t) => t.topicId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisInfoItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.analysisInfoItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> analysisArticlesRefs(
+    Expression<bool> Function($$AnalysisArticlesTableFilterComposer f) f,
+  ) {
+    final $$AnalysisArticlesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.analysisArticles,
+      getReferencedColumn: (t) => t.topicId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisArticlesTableFilterComposer(
+            $db: $db,
+            $table: $db.analysisArticles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> analysisPowerColumnsRefs(
+    Expression<bool> Function($$AnalysisPowerColumnsTableFilterComposer f) f,
+  ) {
+    final $$AnalysisPowerColumnsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.analysisPowerColumns,
+      getReferencedColumn: (t) => t.topicId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisPowerColumnsTableFilterComposer(
+            $db: $db,
+            $table: $db.analysisPowerColumns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> analysisPowerRowsRefs(
+    Expression<bool> Function($$AnalysisPowerRowsTableFilterComposer f) f,
+  ) {
+    final $$AnalysisPowerRowsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.analysisPowerRows,
+      getReferencedColumn: (t) => t.topicId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisPowerRowsTableFilterComposer(
+            $db: $db,
+            $table: $db.analysisPowerRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> analysisWhyNodesRefs(
+    Expression<bool> Function($$AnalysisWhyNodesTableFilterComposer f) f,
+  ) {
+    final $$AnalysisWhyNodesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.analysisWhyNodes,
+      getReferencedColumn: (t) => t.topicId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisWhyNodesTableFilterComposer(
+            $db: $db,
+            $table: $db.analysisWhyNodes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$AnalysisTopicsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AnalysisTopicsTable> {
+  $$AnalysisTopicsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get background => $composableBuilder(
+    column: $table.background,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AnalysisTopicsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AnalysisTopicsTable> {
+  $$AnalysisTopicsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get background => $composableBuilder(
+    column: $table.background,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> analysisInfoItemsRefs<T extends Object>(
+    Expression<T> Function($$AnalysisInfoItemsTableAnnotationComposer a) f,
+  ) {
+    final $$AnalysisInfoItemsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.analysisInfoItems,
+          getReferencedColumn: (t) => t.topicId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AnalysisInfoItemsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.analysisInfoItems,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> analysisArticlesRefs<T extends Object>(
+    Expression<T> Function($$AnalysisArticlesTableAnnotationComposer a) f,
+  ) {
+    final $$AnalysisArticlesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.analysisArticles,
+      getReferencedColumn: (t) => t.topicId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisArticlesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.analysisArticles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> analysisPowerColumnsRefs<T extends Object>(
+    Expression<T> Function($$AnalysisPowerColumnsTableAnnotationComposer a) f,
+  ) {
+    final $$AnalysisPowerColumnsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.analysisPowerColumns,
+          getReferencedColumn: (t) => t.topicId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AnalysisPowerColumnsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.analysisPowerColumns,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> analysisPowerRowsRefs<T extends Object>(
+    Expression<T> Function($$AnalysisPowerRowsTableAnnotationComposer a) f,
+  ) {
+    final $$AnalysisPowerRowsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.analysisPowerRows,
+          getReferencedColumn: (t) => t.topicId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AnalysisPowerRowsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.analysisPowerRows,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> analysisWhyNodesRefs<T extends Object>(
+    Expression<T> Function($$AnalysisWhyNodesTableAnnotationComposer a) f,
+  ) {
+    final $$AnalysisWhyNodesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.analysisWhyNodes,
+      getReferencedColumn: (t) => t.topicId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisWhyNodesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.analysisWhyNodes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$AnalysisTopicsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AnalysisTopicsTable,
+          AnalysisTopic,
+          $$AnalysisTopicsTableFilterComposer,
+          $$AnalysisTopicsTableOrderingComposer,
+          $$AnalysisTopicsTableAnnotationComposer,
+          $$AnalysisTopicsTableCreateCompanionBuilder,
+          $$AnalysisTopicsTableUpdateCompanionBuilder,
+          (AnalysisTopic, $$AnalysisTopicsTableReferences),
+          AnalysisTopic,
+          PrefetchHooks Function({
+            bool analysisInfoItemsRefs,
+            bool analysisArticlesRefs,
+            bool analysisPowerColumnsRefs,
+            bool analysisPowerRowsRefs,
+            bool analysisWhyNodesRefs,
+          })
+        > {
+  $$AnalysisTopicsTableTableManager(
+    _$AppDatabase db,
+    $AnalysisTopicsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AnalysisTopicsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AnalysisTopicsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AnalysisTopicsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> background = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => AnalysisTopicsCompanion(
+                id: id,
+                title: title,
+                background: background,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String title,
+                Value<String> background = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => AnalysisTopicsCompanion.insert(
+                id: id,
+                title: title,
+                background: background,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AnalysisTopicsTable, AnalysisTopic>(table),
+                  $$AnalysisTopicsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                analysisInfoItemsRefs = false,
+                analysisArticlesRefs = false,
+                analysisPowerColumnsRefs = false,
+                analysisPowerRowsRefs = false,
+                analysisWhyNodesRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (analysisInfoItemsRefs) db.analysisInfoItems,
+                    if (analysisArticlesRefs) db.analysisArticles,
+                    if (analysisPowerColumnsRefs) db.analysisPowerColumns,
+                    if (analysisPowerRowsRefs) db.analysisPowerRows,
+                    if (analysisWhyNodesRefs) db.analysisWhyNodes,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (analysisInfoItemsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          AnalysisTopic,
+                          $AnalysisTopicsTable,
+                          AnalysisInfoItem,
+                          $AnalysisInfoItemsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AnalysisTopicsTableReferences
+                              ._analysisInfoItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AnalysisTopicsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).analysisInfoItemsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'topic_id',
+                          typedResults: items,
+                        ),
+                      if (analysisArticlesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          AnalysisTopic,
+                          $AnalysisTopicsTable,
+                          AnalysisArticle,
+                          $AnalysisArticlesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AnalysisTopicsTableReferences
+                              ._analysisArticlesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AnalysisTopicsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).analysisArticlesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'topic_id',
+                          typedResults: items,
+                        ),
+                      if (analysisPowerColumnsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          AnalysisTopic,
+                          $AnalysisTopicsTable,
+                          AnalysisPowerColumn,
+                          $AnalysisPowerColumnsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AnalysisTopicsTableReferences
+                              ._analysisPowerColumnsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AnalysisTopicsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).analysisPowerColumnsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'topic_id',
+                          typedResults: items,
+                        ),
+                      if (analysisPowerRowsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          AnalysisTopic,
+                          $AnalysisTopicsTable,
+                          AnalysisPowerRow,
+                          $AnalysisPowerRowsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AnalysisTopicsTableReferences
+                              ._analysisPowerRowsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AnalysisTopicsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).analysisPowerRowsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'topic_id',
+                          typedResults: items,
+                        ),
+                      if (analysisWhyNodesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          AnalysisTopic,
+                          $AnalysisTopicsTable,
+                          AnalysisWhyNode,
+                          $AnalysisWhyNodesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AnalysisTopicsTableReferences
+                              ._analysisWhyNodesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AnalysisTopicsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).analysisWhyNodesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'topic_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$AnalysisTopicsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AnalysisTopicsTable,
+      AnalysisTopic,
+      $$AnalysisTopicsTableFilterComposer,
+      $$AnalysisTopicsTableOrderingComposer,
+      $$AnalysisTopicsTableAnnotationComposer,
+      $$AnalysisTopicsTableCreateCompanionBuilder,
+      $$AnalysisTopicsTableUpdateCompanionBuilder,
+      (AnalysisTopic, $$AnalysisTopicsTableReferences),
+      AnalysisTopic,
+      PrefetchHooks Function({
+        bool analysisInfoItemsRefs,
+        bool analysisArticlesRefs,
+        bool analysisPowerColumnsRefs,
+        bool analysisPowerRowsRefs,
+        bool analysisWhyNodesRefs,
+      })
+    >;
+typedef $$AnalysisInfoItemsTableCreateCompanionBuilder =
+    AnalysisInfoItemsCompanion Function({
+      Value<int> id,
+      required int topicId,
+      required String itemType,
+      required String content,
+      Value<int> sortOrder,
+      Value<DateTime> createdAt,
+    });
+typedef $$AnalysisInfoItemsTableUpdateCompanionBuilder =
+    AnalysisInfoItemsCompanion Function({
+      Value<int> id,
+      Value<int> topicId,
+      Value<String> itemType,
+      Value<String> content,
+      Value<int> sortOrder,
+      Value<DateTime> createdAt,
+    });
+
+final class $$AnalysisInfoItemsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $AnalysisInfoItemsTable,
+          AnalysisInfoItem
+        > {
+  $$AnalysisInfoItemsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $AnalysisTopicsTable _topicIdTable(_$AppDatabase db) => db
+      .analysisTopics
+      .createAlias('analysis_info_items__topic_id__analysis_topics__id');
+
+  $$AnalysisTopicsTableProcessedTableManager get topicId {
+    final $_column = $_itemColumn<int>('topic_id')!;
+
+    final manager = $$AnalysisTopicsTableTableManager(
+      $_db,
+      $_db.analysisTopics,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_topicIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AnalysisInfoItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $AnalysisInfoItemsTable> {
+  $$AnalysisInfoItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemType => $composableBuilder(
+    column: $table.itemType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AnalysisTopicsTableFilterComposer get topicId {
+    final $$AnalysisTopicsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableFilterComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisInfoItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AnalysisInfoItemsTable> {
+  $$AnalysisInfoItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemType => $composableBuilder(
+    column: $table.itemType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AnalysisTopicsTableOrderingComposer get topicId {
+    final $$AnalysisTopicsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableOrderingComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisInfoItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AnalysisInfoItemsTable> {
+  $$AnalysisInfoItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get itemType =>
+      $composableBuilder(column: $table.itemType, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$AnalysisTopicsTableAnnotationComposer get topicId {
+    final $$AnalysisTopicsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisInfoItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AnalysisInfoItemsTable,
+          AnalysisInfoItem,
+          $$AnalysisInfoItemsTableFilterComposer,
+          $$AnalysisInfoItemsTableOrderingComposer,
+          $$AnalysisInfoItemsTableAnnotationComposer,
+          $$AnalysisInfoItemsTableCreateCompanionBuilder,
+          $$AnalysisInfoItemsTableUpdateCompanionBuilder,
+          (AnalysisInfoItem, $$AnalysisInfoItemsTableReferences),
+          AnalysisInfoItem,
+          PrefetchHooks Function({bool topicId})
+        > {
+  $$AnalysisInfoItemsTableTableManager(
+    _$AppDatabase db,
+    $AnalysisInfoItemsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AnalysisInfoItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AnalysisInfoItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AnalysisInfoItemsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> topicId = const Value.absent(),
+                Value<String> itemType = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => AnalysisInfoItemsCompanion(
+                id: id,
+                topicId: topicId,
+                itemType: itemType,
+                content: content,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int topicId,
+                required String itemType,
+                required String content,
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => AnalysisInfoItemsCompanion.insert(
+                id: id,
+                topicId: topicId,
+                itemType: itemType,
+                content: content,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AnalysisInfoItemsTable, AnalysisInfoItem>(table),
+                  $$AnalysisInfoItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({topicId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (topicId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.topicId,
+                        referencedTable: $$AnalysisInfoItemsTableReferences
+                            ._topicIdTable(db),
+                        referencedColumn: $$AnalysisInfoItemsTableReferences
+                            ._topicIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AnalysisInfoItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AnalysisInfoItemsTable,
+      AnalysisInfoItem,
+      $$AnalysisInfoItemsTableFilterComposer,
+      $$AnalysisInfoItemsTableOrderingComposer,
+      $$AnalysisInfoItemsTableAnnotationComposer,
+      $$AnalysisInfoItemsTableCreateCompanionBuilder,
+      $$AnalysisInfoItemsTableUpdateCompanionBuilder,
+      (AnalysisInfoItem, $$AnalysisInfoItemsTableReferences),
+      AnalysisInfoItem,
+      PrefetchHooks Function({bool topicId})
+    >;
+typedef $$AnalysisArticlesTableCreateCompanionBuilder =
+    AnalysisArticlesCompanion Function({
+      Value<int> id,
+      required int topicId,
+      required String kind,
+      Value<String> slotA,
+      Value<String> slotB,
+      Value<String> slotC,
+      Value<int> endgameIndex,
+      Value<String> content,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$AnalysisArticlesTableUpdateCompanionBuilder =
+    AnalysisArticlesCompanion Function({
+      Value<int> id,
+      Value<int> topicId,
+      Value<String> kind,
+      Value<String> slotA,
+      Value<String> slotB,
+      Value<String> slotC,
+      Value<int> endgameIndex,
+      Value<String> content,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+final class $$AnalysisArticlesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $AnalysisArticlesTable, AnalysisArticle> {
+  $$AnalysisArticlesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $AnalysisTopicsTable _topicIdTable(_$AppDatabase db) => db
+      .analysisTopics
+      .createAlias('analysis_articles__topic_id__analysis_topics__id');
+
+  $$AnalysisTopicsTableProcessedTableManager get topicId {
+    final $_column = $_itemColumn<int>('topic_id')!;
+
+    final manager = $$AnalysisTopicsTableTableManager(
+      $_db,
+      $_db.analysisTopics,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_topicIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AnalysisArticlesTableFilterComposer
+    extends Composer<_$AppDatabase, $AnalysisArticlesTable> {
+  $$AnalysisArticlesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get slotA => $composableBuilder(
+    column: $table.slotA,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get slotB => $composableBuilder(
+    column: $table.slotB,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get slotC => $composableBuilder(
+    column: $table.slotC,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endgameIndex => $composableBuilder(
+    column: $table.endgameIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AnalysisTopicsTableFilterComposer get topicId {
+    final $$AnalysisTopicsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableFilterComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisArticlesTableOrderingComposer
+    extends Composer<_$AppDatabase, $AnalysisArticlesTable> {
+  $$AnalysisArticlesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get slotA => $composableBuilder(
+    column: $table.slotA,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get slotB => $composableBuilder(
+    column: $table.slotB,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get slotC => $composableBuilder(
+    column: $table.slotC,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endgameIndex => $composableBuilder(
+    column: $table.endgameIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AnalysisTopicsTableOrderingComposer get topicId {
+    final $$AnalysisTopicsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableOrderingComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisArticlesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AnalysisArticlesTable> {
+  $$AnalysisArticlesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get slotA =>
+      $composableBuilder(column: $table.slotA, builder: (column) => column);
+
+  GeneratedColumn<String> get slotB =>
+      $composableBuilder(column: $table.slotB, builder: (column) => column);
+
+  GeneratedColumn<String> get slotC =>
+      $composableBuilder(column: $table.slotC, builder: (column) => column);
+
+  GeneratedColumn<int> get endgameIndex => $composableBuilder(
+    column: $table.endgameIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$AnalysisTopicsTableAnnotationComposer get topicId {
+    final $$AnalysisTopicsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisArticlesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AnalysisArticlesTable,
+          AnalysisArticle,
+          $$AnalysisArticlesTableFilterComposer,
+          $$AnalysisArticlesTableOrderingComposer,
+          $$AnalysisArticlesTableAnnotationComposer,
+          $$AnalysisArticlesTableCreateCompanionBuilder,
+          $$AnalysisArticlesTableUpdateCompanionBuilder,
+          (AnalysisArticle, $$AnalysisArticlesTableReferences),
+          AnalysisArticle,
+          PrefetchHooks Function({bool topicId})
+        > {
+  $$AnalysisArticlesTableTableManager(
+    _$AppDatabase db,
+    $AnalysisArticlesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AnalysisArticlesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AnalysisArticlesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AnalysisArticlesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> topicId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> slotA = const Value.absent(),
+                Value<String> slotB = const Value.absent(),
+                Value<String> slotC = const Value.absent(),
+                Value<int> endgameIndex = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => AnalysisArticlesCompanion(
+                id: id,
+                topicId: topicId,
+                kind: kind,
+                slotA: slotA,
+                slotB: slotB,
+                slotC: slotC,
+                endgameIndex: endgameIndex,
+                content: content,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int topicId,
+                required String kind,
+                Value<String> slotA = const Value.absent(),
+                Value<String> slotB = const Value.absent(),
+                Value<String> slotC = const Value.absent(),
+                Value<int> endgameIndex = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => AnalysisArticlesCompanion.insert(
+                id: id,
+                topicId: topicId,
+                kind: kind,
+                slotA: slotA,
+                slotB: slotB,
+                slotC: slotC,
+                endgameIndex: endgameIndex,
+                content: content,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AnalysisArticlesTable, AnalysisArticle>(table),
+                  $$AnalysisArticlesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({topicId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (topicId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.topicId,
+                        referencedTable: $$AnalysisArticlesTableReferences
+                            ._topicIdTable(db),
+                        referencedColumn: $$AnalysisArticlesTableReferences
+                            ._topicIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AnalysisArticlesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AnalysisArticlesTable,
+      AnalysisArticle,
+      $$AnalysisArticlesTableFilterComposer,
+      $$AnalysisArticlesTableOrderingComposer,
+      $$AnalysisArticlesTableAnnotationComposer,
+      $$AnalysisArticlesTableCreateCompanionBuilder,
+      $$AnalysisArticlesTableUpdateCompanionBuilder,
+      (AnalysisArticle, $$AnalysisArticlesTableReferences),
+      AnalysisArticle,
+      PrefetchHooks Function({bool topicId})
+    >;
+typedef $$AnalysisPowerColumnsTableCreateCompanionBuilder =
+    AnalysisPowerColumnsCompanion Function({
+      Value<int> id,
+      required int topicId,
+      required String name,
+      Value<int> sortOrder,
+      Value<bool> isPrimary,
+    });
+typedef $$AnalysisPowerColumnsTableUpdateCompanionBuilder =
+    AnalysisPowerColumnsCompanion Function({
+      Value<int> id,
+      Value<int> topicId,
+      Value<String> name,
+      Value<int> sortOrder,
+      Value<bool> isPrimary,
+    });
+
+final class $$AnalysisPowerColumnsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $AnalysisPowerColumnsTable,
+          AnalysisPowerColumn
+        > {
+  $$AnalysisPowerColumnsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $AnalysisTopicsTable _topicIdTable(_$AppDatabase db) => db
+      .analysisTopics
+      .createAlias('analysis_power_columns__topic_id__analysis_topics__id');
+
+  $$AnalysisTopicsTableProcessedTableManager get topicId {
+    final $_column = $_itemColumn<int>('topic_id')!;
+
+    final manager = $$AnalysisTopicsTableTableManager(
+      $_db,
+      $_db.analysisTopics,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_topicIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AnalysisPowerColumnsTableFilterComposer
+    extends Composer<_$AppDatabase, $AnalysisPowerColumnsTable> {
+  $$AnalysisPowerColumnsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPrimary => $composableBuilder(
+    column: $table.isPrimary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AnalysisTopicsTableFilterComposer get topicId {
+    final $$AnalysisTopicsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableFilterComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisPowerColumnsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AnalysisPowerColumnsTable> {
+  $$AnalysisPowerColumnsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPrimary => $composableBuilder(
+    column: $table.isPrimary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AnalysisTopicsTableOrderingComposer get topicId {
+    final $$AnalysisTopicsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableOrderingComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisPowerColumnsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AnalysisPowerColumnsTable> {
+  $$AnalysisPowerColumnsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPrimary =>
+      $composableBuilder(column: $table.isPrimary, builder: (column) => column);
+
+  $$AnalysisTopicsTableAnnotationComposer get topicId {
+    final $$AnalysisTopicsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisPowerColumnsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AnalysisPowerColumnsTable,
+          AnalysisPowerColumn,
+          $$AnalysisPowerColumnsTableFilterComposer,
+          $$AnalysisPowerColumnsTableOrderingComposer,
+          $$AnalysisPowerColumnsTableAnnotationComposer,
+          $$AnalysisPowerColumnsTableCreateCompanionBuilder,
+          $$AnalysisPowerColumnsTableUpdateCompanionBuilder,
+          (AnalysisPowerColumn, $$AnalysisPowerColumnsTableReferences),
+          AnalysisPowerColumn,
+          PrefetchHooks Function({bool topicId})
+        > {
+  $$AnalysisPowerColumnsTableTableManager(
+    _$AppDatabase db,
+    $AnalysisPowerColumnsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AnalysisPowerColumnsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AnalysisPowerColumnsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$AnalysisPowerColumnsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> topicId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> isPrimary = const Value.absent(),
+              }) => AnalysisPowerColumnsCompanion(
+                id: id,
+                topicId: topicId,
+                name: name,
+                sortOrder: sortOrder,
+                isPrimary: isPrimary,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int topicId,
+                required String name,
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> isPrimary = const Value.absent(),
+              }) => AnalysisPowerColumnsCompanion.insert(
+                id: id,
+                topicId: topicId,
+                name: name,
+                sortOrder: sortOrder,
+                isPrimary: isPrimary,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AnalysisPowerColumnsTable, AnalysisPowerColumn>(
+                    table,
+                  ),
+                  $$AnalysisPowerColumnsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({topicId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (topicId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.topicId,
+                        referencedTable: $$AnalysisPowerColumnsTableReferences
+                            ._topicIdTable(db),
+                        referencedColumn: $$AnalysisPowerColumnsTableReferences
+                            ._topicIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AnalysisPowerColumnsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AnalysisPowerColumnsTable,
+      AnalysisPowerColumn,
+      $$AnalysisPowerColumnsTableFilterComposer,
+      $$AnalysisPowerColumnsTableOrderingComposer,
+      $$AnalysisPowerColumnsTableAnnotationComposer,
+      $$AnalysisPowerColumnsTableCreateCompanionBuilder,
+      $$AnalysisPowerColumnsTableUpdateCompanionBuilder,
+      (AnalysisPowerColumn, $$AnalysisPowerColumnsTableReferences),
+      AnalysisPowerColumn,
+      PrefetchHooks Function({bool topicId})
+    >;
+typedef $$AnalysisPowerRowsTableCreateCompanionBuilder =
+    AnalysisPowerRowsCompanion Function({
+      Value<int> id,
+      required int topicId,
+      Value<String> characterName,
+      Value<String> cellsJson,
+      Value<int> sortOrder,
+      Value<DateTime> createdAt,
+    });
+typedef $$AnalysisPowerRowsTableUpdateCompanionBuilder =
+    AnalysisPowerRowsCompanion Function({
+      Value<int> id,
+      Value<int> topicId,
+      Value<String> characterName,
+      Value<String> cellsJson,
+      Value<int> sortOrder,
+      Value<DateTime> createdAt,
+    });
+
+final class $$AnalysisPowerRowsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $AnalysisPowerRowsTable,
+          AnalysisPowerRow
+        > {
+  $$AnalysisPowerRowsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $AnalysisTopicsTable _topicIdTable(_$AppDatabase db) => db
+      .analysisTopics
+      .createAlias('analysis_power_rows__topic_id__analysis_topics__id');
+
+  $$AnalysisTopicsTableProcessedTableManager get topicId {
+    final $_column = $_itemColumn<int>('topic_id')!;
+
+    final manager = $$AnalysisTopicsTableTableManager(
+      $_db,
+      $_db.analysisTopics,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_topicIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AnalysisPowerRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $AnalysisPowerRowsTable> {
+  $$AnalysisPowerRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get characterName => $composableBuilder(
+    column: $table.characterName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cellsJson => $composableBuilder(
+    column: $table.cellsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AnalysisTopicsTableFilterComposer get topicId {
+    final $$AnalysisTopicsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableFilterComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisPowerRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AnalysisPowerRowsTable> {
+  $$AnalysisPowerRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get characterName => $composableBuilder(
+    column: $table.characterName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cellsJson => $composableBuilder(
+    column: $table.cellsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AnalysisTopicsTableOrderingComposer get topicId {
+    final $$AnalysisTopicsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableOrderingComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisPowerRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AnalysisPowerRowsTable> {
+  $$AnalysisPowerRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get characterName => $composableBuilder(
+    column: $table.characterName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cellsJson =>
+      $composableBuilder(column: $table.cellsJson, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$AnalysisTopicsTableAnnotationComposer get topicId {
+    final $$AnalysisTopicsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisPowerRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AnalysisPowerRowsTable,
+          AnalysisPowerRow,
+          $$AnalysisPowerRowsTableFilterComposer,
+          $$AnalysisPowerRowsTableOrderingComposer,
+          $$AnalysisPowerRowsTableAnnotationComposer,
+          $$AnalysisPowerRowsTableCreateCompanionBuilder,
+          $$AnalysisPowerRowsTableUpdateCompanionBuilder,
+          (AnalysisPowerRow, $$AnalysisPowerRowsTableReferences),
+          AnalysisPowerRow,
+          PrefetchHooks Function({bool topicId})
+        > {
+  $$AnalysisPowerRowsTableTableManager(
+    _$AppDatabase db,
+    $AnalysisPowerRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AnalysisPowerRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AnalysisPowerRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AnalysisPowerRowsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> topicId = const Value.absent(),
+                Value<String> characterName = const Value.absent(),
+                Value<String> cellsJson = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => AnalysisPowerRowsCompanion(
+                id: id,
+                topicId: topicId,
+                characterName: characterName,
+                cellsJson: cellsJson,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int topicId,
+                Value<String> characterName = const Value.absent(),
+                Value<String> cellsJson = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => AnalysisPowerRowsCompanion.insert(
+                id: id,
+                topicId: topicId,
+                characterName: characterName,
+                cellsJson: cellsJson,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AnalysisPowerRowsTable, AnalysisPowerRow>(table),
+                  $$AnalysisPowerRowsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({topicId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (topicId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.topicId,
+                        referencedTable: $$AnalysisPowerRowsTableReferences
+                            ._topicIdTable(db),
+                        referencedColumn: $$AnalysisPowerRowsTableReferences
+                            ._topicIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AnalysisPowerRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AnalysisPowerRowsTable,
+      AnalysisPowerRow,
+      $$AnalysisPowerRowsTableFilterComposer,
+      $$AnalysisPowerRowsTableOrderingComposer,
+      $$AnalysisPowerRowsTableAnnotationComposer,
+      $$AnalysisPowerRowsTableCreateCompanionBuilder,
+      $$AnalysisPowerRowsTableUpdateCompanionBuilder,
+      (AnalysisPowerRow, $$AnalysisPowerRowsTableReferences),
+      AnalysisPowerRow,
+      PrefetchHooks Function({bool topicId})
+    >;
+typedef $$AnalysisWhyNodesTableCreateCompanionBuilder =
+    AnalysisWhyNodesCompanion Function({
+      Value<int> id,
+      required int topicId,
+      Value<int?> parentId,
+      required String question,
+      Value<String> answer,
+      Value<int> sortOrder,
+      Value<DateTime> createdAt,
+    });
+typedef $$AnalysisWhyNodesTableUpdateCompanionBuilder =
+    AnalysisWhyNodesCompanion Function({
+      Value<int> id,
+      Value<int> topicId,
+      Value<int?> parentId,
+      Value<String> question,
+      Value<String> answer,
+      Value<int> sortOrder,
+      Value<DateTime> createdAt,
+    });
+
+final class $$AnalysisWhyNodesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $AnalysisWhyNodesTable, AnalysisWhyNode> {
+  $$AnalysisWhyNodesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $AnalysisTopicsTable _topicIdTable(_$AppDatabase db) => db
+      .analysisTopics
+      .createAlias('analysis_why_nodes__topic_id__analysis_topics__id');
+
+  $$AnalysisTopicsTableProcessedTableManager get topicId {
+    final $_column = $_itemColumn<int>('topic_id')!;
+
+    final manager = $$AnalysisTopicsTableTableManager(
+      $_db,
+      $_db.analysisTopics,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_topicIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $AnalysisWhyNodesTable _parentIdTable(_$AppDatabase db) => db
+      .analysisWhyNodes
+      .createAlias('analysis_why_nodes__parent_id__analysis_why_nodes__id');
+
+  $$AnalysisWhyNodesTableProcessedTableManager? get parentId {
+    final $_column = $_itemColumn<int>('parent_id');
+    if ($_column == null) return null;
+    final manager = $$AnalysisWhyNodesTableTableManager(
+      $_db,
+      $_db.analysisWhyNodes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_parentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AnalysisWhyNodesTableFilterComposer
+    extends Composer<_$AppDatabase, $AnalysisWhyNodesTable> {
+  $$AnalysisWhyNodesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get question => $composableBuilder(
+    column: $table.question,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get answer => $composableBuilder(
+    column: $table.answer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AnalysisTopicsTableFilterComposer get topicId {
+    final $$AnalysisTopicsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableFilterComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$AnalysisWhyNodesTableFilterComposer get parentId {
+    final $$AnalysisWhyNodesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.analysisWhyNodes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisWhyNodesTableFilterComposer(
+            $db: $db,
+            $table: $db.analysisWhyNodes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisWhyNodesTableOrderingComposer
+    extends Composer<_$AppDatabase, $AnalysisWhyNodesTable> {
+  $$AnalysisWhyNodesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get question => $composableBuilder(
+    column: $table.question,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get answer => $composableBuilder(
+    column: $table.answer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AnalysisTopicsTableOrderingComposer get topicId {
+    final $$AnalysisTopicsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableOrderingComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$AnalysisWhyNodesTableOrderingComposer get parentId {
+    final $$AnalysisWhyNodesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.analysisWhyNodes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisWhyNodesTableOrderingComposer(
+            $db: $db,
+            $table: $db.analysisWhyNodes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisWhyNodesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AnalysisWhyNodesTable> {
+  $$AnalysisWhyNodesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get question =>
+      $composableBuilder(column: $table.question, builder: (column) => column);
+
+  GeneratedColumn<String> get answer =>
+      $composableBuilder(column: $table.answer, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$AnalysisTopicsTableAnnotationComposer get topicId {
+    final $$AnalysisTopicsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.analysisTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisTopicsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.analysisTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$AnalysisWhyNodesTableAnnotationComposer get parentId {
+    final $$AnalysisWhyNodesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.analysisWhyNodes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnalysisWhyNodesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.analysisWhyNodes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnalysisWhyNodesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AnalysisWhyNodesTable,
+          AnalysisWhyNode,
+          $$AnalysisWhyNodesTableFilterComposer,
+          $$AnalysisWhyNodesTableOrderingComposer,
+          $$AnalysisWhyNodesTableAnnotationComposer,
+          $$AnalysisWhyNodesTableCreateCompanionBuilder,
+          $$AnalysisWhyNodesTableUpdateCompanionBuilder,
+          (AnalysisWhyNode, $$AnalysisWhyNodesTableReferences),
+          AnalysisWhyNode,
+          PrefetchHooks Function({bool topicId, bool parentId})
+        > {
+  $$AnalysisWhyNodesTableTableManager(
+    _$AppDatabase db,
+    $AnalysisWhyNodesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AnalysisWhyNodesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AnalysisWhyNodesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AnalysisWhyNodesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> topicId = const Value.absent(),
+                Value<int?> parentId = const Value.absent(),
+                Value<String> question = const Value.absent(),
+                Value<String> answer = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => AnalysisWhyNodesCompanion(
+                id: id,
+                topicId: topicId,
+                parentId: parentId,
+                question: question,
+                answer: answer,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int topicId,
+                Value<int?> parentId = const Value.absent(),
+                required String question,
+                Value<String> answer = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => AnalysisWhyNodesCompanion.insert(
+                id: id,
+                topicId: topicId,
+                parentId: parentId,
+                question: question,
+                answer: answer,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AnalysisWhyNodesTable, AnalysisWhyNode>(table),
+                  $$AnalysisWhyNodesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({topicId = false, parentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (topicId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.topicId,
+                        referencedTable: $$AnalysisWhyNodesTableReferences
+                            ._topicIdTable(db),
+                        referencedColumn: $$AnalysisWhyNodesTableReferences
+                            ._topicIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (parentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.parentId,
+                        referencedTable: $$AnalysisWhyNodesTableReferences
+                            ._parentIdTable(db),
+                        referencedColumn: $$AnalysisWhyNodesTableReferences
+                            ._parentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AnalysisWhyNodesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AnalysisWhyNodesTable,
+      AnalysisWhyNode,
+      $$AnalysisWhyNodesTableFilterComposer,
+      $$AnalysisWhyNodesTableOrderingComposer,
+      $$AnalysisWhyNodesTableAnnotationComposer,
+      $$AnalysisWhyNodesTableCreateCompanionBuilder,
+      $$AnalysisWhyNodesTableUpdateCompanionBuilder,
+      (AnalysisWhyNode, $$AnalysisWhyNodesTableReferences),
+      AnalysisWhyNode,
+      PrefetchHooks Function({bool topicId, bool parentId})
+    >;
 typedef $$AppMetaTableCreateCompanionBuilder = AppMetaCompanion Function({
   required String key,
   required String value,
@@ -14343,6 +19514,18 @@ class $AppDatabaseManager {
       $$BooksTableTableManager(_db, _db.books);
   $$BookNotesTableTableManager get bookNotes =>
       $$BookNotesTableTableManager(_db, _db.bookNotes);
+  $$AnalysisTopicsTableTableManager get analysisTopics =>
+      $$AnalysisTopicsTableTableManager(_db, _db.analysisTopics);
+  $$AnalysisInfoItemsTableTableManager get analysisInfoItems =>
+      $$AnalysisInfoItemsTableTableManager(_db, _db.analysisInfoItems);
+  $$AnalysisArticlesTableTableManager get analysisArticles =>
+      $$AnalysisArticlesTableTableManager(_db, _db.analysisArticles);
+  $$AnalysisPowerColumnsTableTableManager get analysisPowerColumns =>
+      $$AnalysisPowerColumnsTableTableManager(_db, _db.analysisPowerColumns);
+  $$AnalysisPowerRowsTableTableManager get analysisPowerRows =>
+      $$AnalysisPowerRowsTableTableManager(_db, _db.analysisPowerRows);
+  $$AnalysisWhyNodesTableTableManager get analysisWhyNodes =>
+      $$AnalysisWhyNodesTableTableManager(_db, _db.analysisWhyNodes);
   $$AppMetaTableTableManager get appMeta =>
       $$AppMetaTableTableManager(_db, _db.appMeta);
 }

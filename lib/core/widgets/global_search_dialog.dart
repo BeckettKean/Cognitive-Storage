@@ -1,9 +1,12 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../database/database_providers.dart';
 import '../theme/app_theme.dart';
+import '../../features/analysis/analysis_widgets.dart';
 import 'archive_badge.dart';
 
 class _SearchHit {
@@ -13,6 +16,7 @@ class _SearchHit {
     required this.title,
     required this.snippet,
     required this.icon,
+    required this.iconColor,
     required this.onOpen,
   });
 
@@ -21,26 +25,45 @@ class _SearchHit {
   final String title;
   final String snippet;
   final IconData icon;
+  final Color iconColor;
   final VoidCallback onOpen;
 }
 
+/// Authentic iOS Spotlight-style Global Search:
+/// Airy blurred backdrop + floating Clear Liquid Glass search capsule + Inset Grouped results.
 Future<void> showGlobalSearchDialog(BuildContext context) {
-  return showDialog<void>(
+  return showGeneralDialog<void>(
     context: context,
-    barrierColor: Colors.black.withValues(alpha: 0.45),
-    builder: (_) => const _GlobalSearchDialog(),
+    barrierDismissible: true,
+    barrierLabel: '关闭搜索',
+    barrierColor: Colors.black.withValues(alpha: 0.24),
+    transitionDuration: AppleMotion.fast,
+    pageBuilder: (ctx, _, _) => const _GlobalSearchOverlay(),
+    transitionBuilder: (ctx, anim, _, child) {
+      final curved = CurvedAnimation(parent: anim, curve: AppleMotion.spring);
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, -0.03),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
   );
 }
 
-class _GlobalSearchDialog extends ConsumerStatefulWidget {
-  const _GlobalSearchDialog();
+class _GlobalSearchOverlay extends ConsumerStatefulWidget {
+  const _GlobalSearchOverlay();
 
   @override
-  ConsumerState<_GlobalSearchDialog> createState() =>
-      _GlobalSearchDialogState();
+  ConsumerState<_GlobalSearchOverlay> createState() =>
+      _GlobalSearchOverlayState();
 }
 
-class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
+class _GlobalSearchOverlayState extends ConsumerState<_GlobalSearchOverlay> {
   final _controller = TextEditingController();
   String _query = '';
 
@@ -65,6 +88,10 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
     final features = ref.watch(profileFeaturesStreamProvider).value ?? const [];
     final stages = ref.watch(lifeStagesStreamProvider).value ?? const [];
     final memories = ref.watch(memoriesStreamProvider).value ?? const [];
+    final analysisTopics =
+        ref.watch(analysisTopicsStreamProvider).value ?? const [];
+    final analysisArticles =
+        ref.watch(allAnalysisArticlesStreamProvider).value ?? const [];
 
     final q = _query.trim().toLowerCase();
     final hits = <_SearchHit>[];
@@ -83,6 +110,7 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
             title: n.title.isEmpty ? '无标题笔记' : n.title,
             snippet: n.content.replaceAll('\n', ' '),
             icon: LucideIcons.fileText,
+            iconColor: const Color(0xFFFF9500),
             onOpen: () {
               ref.read(activeTabProvider.notifier).select(0);
               ref.read(selectedNoteIdProvider.notifier).select(n.id);
@@ -114,6 +142,7 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
                 ? person.interestWithMe
                 : person.appearanceDesc,
             icon: LucideIcons.users,
+            iconColor: const Color(0xFF007AFF),
             onOpen: () {
               ref.read(activeTabProvider.notifier).select(1);
               ref.read(selectedPersonIdProvider.notifier).select(person.id);
@@ -135,6 +164,7 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
               title: ev.title,
               snippet: ev.description,
               icon: LucideIcons.cornerDownRight,
+              iconColor: const Color(0xFF5856D6),
               onOpen: () {
                 ref.read(activeTabProvider.notifier).select(1);
                 ref
@@ -157,6 +187,7 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
             title: item.name,
             snippet: item.description,
             icon: LucideIcons.shirt,
+            iconColor: const Color(0xFFAF52DE),
             onOpen: () {
               ref.read(activeTabProvider.notifier).select(2);
               ref.read(selectedWardrobeIdProvider.notifier).select(item.id);
@@ -178,6 +209,7 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
               snippet:
                   '-${ex.caloriesKcal.toStringAsFixed(0)} kcal · ${ex.durationMinutes} min ${ex.note}',
               icon: LucideIcons.footprints,
+              iconColor: const Color(0xFF34C759),
               onOpen: () {
                 ref.read(activeTabProvider.notifier).select(3);
                 Navigator.of(context).pop();
@@ -195,6 +227,7 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
               title: m.title,
               snippet: '+${m.energyKj.toStringAsFixed(0)} kJ ${m.note}',
               icon: LucideIcons.utensils,
+              iconColor: const Color(0xFFFF9500),
               onOpen: () {
                 ref.read(activeTabProvider.notifier).select(3);
                 Navigator.of(context).pop();
@@ -214,7 +247,8 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
             title: a.name,
             snippet:
                 '购入 ¥${a.purchasePrice.toStringAsFixed(0)} / 二手估 ¥${a.resaleValue.toStringAsFixed(0)}',
-            icon: LucideIcons.package,
+            icon: LucideIcons.wallet,
+            iconColor: const Color(0xFF30B0C7),
             onOpen: () {
               ref.read(activeTabProvider.notifier).select(4);
               ref.read(assetsSubTabProvider.notifier).select(0);
@@ -239,6 +273,7 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
             title: b.title,
             snippet: '${b.author} · ${b.summary}',
             icon: LucideIcons.bookOpen,
+            iconColor: const Color(0xFF007AFF),
             onOpen: () {
               ref.read(activeTabProvider.notifier).select(4);
               ref.read(assetsSubTabProvider.notifier).select(1);
@@ -261,6 +296,7 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
               title: bn.chapter.isNotEmpty ? bn.chapter : bn.content,
               snippet: bn.content.replaceAll('\n', ' '),
               icon: LucideIcons.bookmark,
+              iconColor: const Color(0xFF5856D6),
               onOpen: () {
                 ref.read(activeTabProvider.notifier).select(4);
                 ref.read(assetsSubTabProvider.notifier).select(1);
@@ -282,6 +318,7 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
             title: f.title,
             snippet: f.detail,
             icon: LucideIcons.brain,
+            iconColor: const Color(0xFFFF2D55),
             onOpen: () {
               ref.read(activeTabProvider.notifier).select(5);
               Navigator.of(context).pop();
@@ -300,6 +337,7 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
             title: s.title,
             snippet: s.summary,
             icon: LucideIcons.gitBranch,
+            iconColor: const Color(0xFF34C759),
             onOpen: () {
               ref.read(activeTabProvider.notifier).select(5);
               Navigator.of(context).pop();
@@ -317,7 +355,8 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
             moduleLabel: '回忆录',
             title: m.title,
             snippet: m.content.replaceAll('\n', ' '),
-            icon: LucideIcons.bookOpen,
+            icon: LucideIcons.feather,
+            iconColor: const Color(0xFFFF9500),
             onOpen: () {
               ref.read(activeTabProvider.notifier).select(5);
               Navigator.of(context).pop();
@@ -327,152 +366,237 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
       }
     }
 
+    final topicMap = {for (final t in analysisTopics) t.id: t};
+    for (final t in analysisTopics) {
+      if (matches([t.title, t.background])) {
+        hits.add(
+          _SearchHit(
+            moduleCode: '分析主题',
+            moduleLabel: '分析',
+            title: t.title,
+            snippet: t.background.replaceAll('\n', ' '),
+            icon: LucideIcons.compass,
+            iconColor: const Color(0xFF5856D6),
+            onOpen: () {
+              ref.read(activeTabProvider.notifier).select(6);
+              ref.read(selectedAnalysisTopicIdProvider.notifier).select(t.id);
+              Navigator.of(context).pop();
+            },
+          ),
+        );
+      }
+    }
+
+    if (q.isNotEmpty) {
+      for (final a in analysisArticles) {
+        final plain = plainTitleForArticle(a);
+        if (matches([plain, a.slotA, a.slotB, a.slotC, a.content])) {
+          final parent = topicMap[a.topicId];
+          hits.add(
+            _SearchHit(
+              moduleCode: labelForArticleKind(a.kind),
+              moduleLabel: '分析 · ${parent?.title ?? ""}',
+              title: plain,
+              snippet: a.content.replaceAll('\n', ' '),
+              icon: LucideIcons.highlighter,
+              iconColor: const Color(0xFF007AFF),
+              onOpen: () {
+                ref.read(activeTabProvider.notifier).select(6);
+                ref
+                    .read(selectedAnalysisTopicIdProvider.notifier)
+                    .select(a.topicId);
+                Navigator.of(context).pop();
+              },
+            ),
+          );
+        }
+      }
+    }
+
     final displayHits = q.isEmpty ? hits.take(10).toList() : hits;
 
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640, maxHeight: 540),
-        child: AppleLiquidGlass(
-          variant: LiquidGlassVariant.regular,
-          sigma: 30,
-          borderRadius: 24,
-          useSquircle: true,
-          borderWidth: 1.1,
-          child: Material(
-            type: MaterialType.transparency,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 14, 10, 10),
-                  child: Row(
-                    children: [
-                      Icon(LucideIcons.search, color: p.textSecondary, size: 19),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextField(
-                          controller: _controller,
-                          autofocus: true,
-                          onChanged: (v) => setState(() => _query = v),
-                          style: const TextStyle(fontSize: 15.5),
-                          decoration: const InputDecoration(
-                            hintText: '搜索笔记、人脉、衣柜、生物、资产、藏书…',
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            filled: false,
-                            contentPadding: EdgeInsets.zero,
-                          ),
+    return GestureDetector(
+      onTap: () => Navigator.of(context).pop(),
+      child: BackdropFilter(
+        filter: context.reduceTransparency
+            ? ImageFilter.blur(sigmaX: 0.01, sigmaY: 0.01)
+            : ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Material(
+          type: MaterialType.transparency,
+          child: SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: GestureDetector(
+                onTap: () {}, // consume taps inside Spotlight column
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Floating iOS 26 Clear Liquid Glass Spotlight Search Capsule
+                        Row(
+                          children: [
+                            Expanded(
+                              child: AppleLiquidGlass(
+                                variant: LiquidGlassVariant.clear,
+                                isCapsule: true,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 14),
+                                child: SizedBox(
+                                  height: 46,
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        LucideIcons.search,
+                                        color: p.textSecondary,
+                                        size: 18,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: TextField(
+                                          controller: _controller,
+                                          autofocus: true,
+                                          onChanged: (v) =>
+                                              setState(() => _query = v),
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            color: p.textPrimary,
+                                          ),
+                                          decoration: InputDecoration(
+                                            hintText:
+                                                '搜索笔记、人脉、衣柜、生物、资产、藏书…',
+                                            hintStyle: TextStyle(
+                                              fontSize: 15,
+                                              color: p.textMuted,
+                                            ),
+                                            border: InputBorder.none,
+                                            enabledBorder: InputBorder.none,
+                                            focusedBorder: InputBorder.none,
+                                            filled: false,
+                                            contentPadding: EdgeInsets.zero,
+                                          ),
+                                        ),
+                                      ),
+                                      if (_query.isNotEmpty)
+                                        AppleTapScale(
+                                          semanticsLabel: '清空关键词',
+                                          pressedScale: 0.88,
+                                          onTap: () {
+                                            _controller.clear();
+                                            setState(() => _query = '');
+                                          },
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(6),
+                                            child: Icon(
+                                              LucideIcons.x,
+                                              size: 16,
+                                              color: p.textSecondary,
+                                            ),
+                                          ),
+                                        )
+                                      else
+                                        ArchiveCodeTag(
+                                          code: '${displayHits.length} 项',
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            AppleGlassIconButton(
+                              icon: LucideIcons.x,
+                              tooltip: '关闭搜索',
+                              size: 46,
+                              onTap: () => Navigator.of(context).pop(),
+                            ),
+                          ],
                         ),
-                      ),
-                      ArchiveCodeTag(code: '${displayHits.length} 项'),
-                      const SizedBox(width: 4),
-                      AppleTapScale(
-                        semanticsLabel: '关闭搜索',
-                        pressedScale: 0.9,
-                        onTap: () => Navigator.of(context).pop(),
-                        child: SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Center(
-                            child: Icon(
-                              LucideIcons.x,
-                              size: 18,
-                              color: p.textSecondary,
+                        const SizedBox(height: 12),
+
+                        // Clean Apple Inset Grouped Spotlight Results Card
+                        Flexible(
+                          child: Container(
+                            constraints: const BoxConstraints(maxHeight: 480),
+                            decoration: ShapeDecoration(
+                              color: p.surface,
+                              shape: AppleShapes.squircle(20),
+                              shadows: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(
+                                    alpha: p.isDark ? 0.45 : 0.12,
+                                  ),
+                                  blurRadius: 28,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
+                            child: ClipPath(
+                              clipper: ShapeBorderClipper(
+                                shape: AppleShapes.squircle(20),
+                              ),
+                              child: displayHits.isEmpty
+                                  ? Padding(
+                                      padding: const EdgeInsets.all(36),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            LucideIcons.search,
+                                            size: 28,
+                                            color: p.textMuted,
+                                          ),
+                                          const SizedBox(height: 10),
+                                          Text(
+                                            '未找到匹配的记录',
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              color: p.textSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                  : ListView.separated(
+                                      shrinkWrap: true,
+                                      keyboardDismissBehavior:
+                                          ScrollViewKeyboardDismissBehavior
+                                              .onDrag,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 6,
+                                      ),
+                                      itemCount: displayHits.length,
+                                      separatorBuilder: (_, _) => Divider(
+                                        height: 0.5,
+                                        thickness: 0.5,
+                                        indent: 60,
+                                        color: p.border,
+                                      ),
+                                      itemBuilder: (context, index) {
+                                        final hit = displayHits[index];
+                                        return AppleGroupedRow(
+                                          title: hit.title,
+                                          subtitle:
+                                              '${hit.moduleLabel} · ${hit.snippet}',
+                                          icon: hit.icon,
+                                          iconBgColor: hit.iconColor,
+                                          trailing: ArchiveCodeTag(
+                                            code: hit.moduleCode,
+                                          ),
+                                          onTap: hit.onOpen,
+                                        );
+                                      },
+                                    ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-                Divider(height: 1, color: p.border),
-                Flexible(
-                  child: displayHits.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.all(36),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(LucideIcons.search,
-                                  size: 28, color: p.textMuted),
-                              const SizedBox(height: 10),
-                              Text(
-                                '未找到匹配的记录',
-                                style: TextStyle(color: p.textSecondary),
-                              ),
-                            ],
-                          ),
-                        )
-                      : ListView.separated(
-                          shrinkWrap: true,
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          itemCount: displayHits.length,
-                          separatorBuilder: (_, _) =>
-                              Divider(height: 1, indent: 62, color: p.border),
-                          itemBuilder: (context, index) {
-                            final hit = displayHits[index];
-                            return ListTile(
-                              onTap: hit.onOpen,
-                              minTileHeight: 52,
-                              contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 18, vertical: 2),
-                              leading: Container(
-                                width: 34,
-                                height: 34,
-                                decoration: ShapeDecoration(
-                                  color: p.surfaceElevated,
-                                  shape: ContinuousRectangleBorder(
-                                    borderRadius: BorderRadius.circular(18),
-                                    side: BorderSide(color: p.border, width: 1),
-                                  ),
-                                ),
-                                child: Icon(hit.icon,
-                                    size: 16, color: p.textPrimary),
-                              ),
-                              title: Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      hit.title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  ArchiveCodeTag(code: hit.moduleCode),
-                                ],
-                              ),
-                              subtitle: Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: Text(
-                                  '${hit.moduleLabel} · ${hit.snippet}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    color: p.textSecondary,
-                                  ),
-                                ),
-                              ),
-                              trailing: Icon(
-                                LucideIcons.chevronRight,
-                                size: 15,
-                                color: p.textMuted,
-                              ),
-                            );
-                          },
-                        ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

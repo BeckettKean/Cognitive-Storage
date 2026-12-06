@@ -232,6 +232,82 @@ class BookNotes extends Table {
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
 
+// ==================== MODULE 7: STRUCTURED ANALYSIS ====================
+
+/// 7a. Analysis Topics (e.g., "黄仁勋离任CEO") with default Background text
+class AnalysisTopics extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text()();
+  TextColumn get background => text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 7b. Topic Info Items: 'known' (已知) or 'unknown' (未知)
+class AnalysisInfoItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get topicId =>
+      integer().references(AnalysisTopics, #id, onDelete: KeyAction.cascade)();
+  TextColumn get itemType => text()(); // 'known' | 'unknown'
+  TextColumn get content => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 7c. Analysis Structured Articles:
+/// - 'dimension': 从 [slotA] 维度来看
+/// - 'variable': 决定 [slotA] 的变量：[slotB]  (causal edge: slotB -> slotA)
+/// - 'perspective': 代入 [slotA] 的视角发现 [slotB] 是 [slotC]
+/// - 'endgame': 终局情况① [slotA] (uses endgameIndex 1..N, gap-free renumbered on delete)
+class AnalysisArticles extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get topicId =>
+      integer().references(AnalysisTopics, #id, onDelete: KeyAction.cascade)();
+  TextColumn get kind => text()();
+  TextColumn get slotA => text().withDefault(const Constant(''))();
+  TextColumn get slotB => text().withDefault(const Constant(''))();
+  TextColumn get slotC => text().withDefault(const Constant(''))();
+  IntColumn get endgameIndex => integer().withDefault(const Constant(0))();
+  TextColumn get content => text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 7d. Power Matrix Columns (default 5: Character, 目的与动机, 长短期利益, 筹码与软肋, 成本与反噬)
+class AnalysisPowerColumns extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get topicId =>
+      integer().references(AnalysisTopics, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  BoolColumn get isPrimary => boolean().withDefault(const Constant(false))();
+}
+
+/// 7e. Power Matrix Rows (each Character row stores a map of columnId -> cell string in cellsJson)
+class AnalysisPowerRows extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get topicId =>
+      integer().references(AnalysisTopics, #id, onDelete: KeyAction.cascade)();
+  TextColumn get characterName => text().withDefault(const Constant(''))();
+  TextColumn get cellsJson => text().withDefault(const Constant('{}'))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 7f. Why-Well Infinite N-Level Branching Tree ("Why[question]？" + answer + N-level parallel children)
+class AnalysisWhyNodes extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get topicId =>
+      integer().references(AnalysisTopics, #id, onDelete: KeyAction.cascade)();
+  IntColumn get parentId => integer()
+      .nullable()
+      .references(AnalysisWhyNodes, #id, onDelete: KeyAction.cascade)();
+  TextColumn get question => text()();
+  TextColumn get answer => text().withDefault(const Constant(''))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
 /// App key-value metadata
 class AppMeta extends Table {
   TextColumn get key => text()();
@@ -261,6 +337,12 @@ class AppMeta extends Table {
     Assets,
     Books,
     BookNotes,
+    AnalysisTopics,
+    AnalysisInfoItems,
+    AnalysisArticles,
+    AnalysisPowerColumns,
+    AnalysisPowerRows,
+    AnalysisWhyNodes,
     AppMeta,
   ],
 )
@@ -269,7 +351,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -286,6 +368,14 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(assets);
             await m.createTable(books);
             await m.createTable(bookNotes);
+          }
+          if (from < 3) {
+            await m.createTable(analysisTopics);
+            await m.createTable(analysisInfoItems);
+            await m.createTable(analysisArticles);
+            await m.createTable(analysisPowerColumns);
+            await m.createTable(analysisPowerRows);
+            await m.createTable(analysisWhyNodes);
           }
         },
         beforeOpen: (details) async {
@@ -317,6 +407,9 @@ class AppDatabase extends _$AppDatabase {
       await into(appMeta).insertOnConflictUpdate(
         const AppMetaCompanion(key: Value('seeded_v2'), value: Value('true')),
       );
+      await into(appMeta).insertOnConflictUpdate(
+        const AppMetaCompanion(key: Value('seeded_v3'), value: Value('true')),
+      );
       return;
     }
 
@@ -330,10 +423,29 @@ class AppDatabase extends _$AppDatabase {
         const AppMetaCompanion(key: Value('seeded_v2'), value: Value('true')),
       );
     }
+
+    // Existing v2 users upgrading to v3: seed Analysis sample topic once
+    final seededV3 = await (select(appMeta)
+          ..where((t) => t.key.equals('seeded_v3')))
+        .getSingleOrNull();
+    if (seededV3 == null) {
+      await seedAnalysisSampleData();
+      await into(appMeta).insertOnConflictUpdate(
+        const AppMetaCompanion(key: Value('seeded_v3'), value: Value('true')),
+      );
+    }
   }
 
   Future<void> clearAllData() async {
     await transaction(() async {
+      await (delete(appMeta)..where((t) => t.key.like('analysis_modules_%')))
+          .go();
+      await delete(analysisWhyNodes).go();
+      await delete(analysisPowerRows).go();
+      await delete(analysisPowerColumns).go();
+      await delete(analysisArticles).go();
+      await delete(analysisInfoItems).go();
+      await delete(analysisTopics).go();
       await delete(personRelations).go();
       await delete(personEvents).go();
       await delete(people).go();
@@ -696,6 +808,294 @@ class AppDatabase extends _$AppDatabase {
     });
 
     await seedBioAndAssetSampleData();
+    await seedAnalysisSampleData();
+  }
+
+  /// Seed default Analysis Topic ("黄仁勋离任CEO") demonstrating all 7 sub-tools
+  Future<void> seedAnalysisSampleData() async {
+    await transaction(() async {
+      final topicId = await into(analysisTopics).insert(
+        AnalysisTopicsCompanion.insert(
+          title: '黄仁勋离任CEO',
+          background: const Value(
+            '假设英伟达创始人兼 CEO 黄仁勋宣布逐步交棒日常 CEO 职务，进入战略顾问/董事长阶段。'
+            '本主题从信息边界、结构维度、因果变量、多方代入视角、推演终局、势力表与 Why 井七个层面拆解这一事件的真实传导链。',
+          ),
+        ),
+      );
+
+      // Default 5 Power Matrix columns
+      final c1 = await into(analysisPowerColumns).insert(
+        AnalysisPowerColumnsCompanion.insert(
+          topicId: topicId,
+          name: 'Character',
+          sortOrder: const Value(0),
+          isPrimary: const Value(true),
+        ),
+      );
+      final c2 = await into(analysisPowerColumns).insert(
+        AnalysisPowerColumnsCompanion.insert(
+          topicId: topicId,
+          name: '目的与动机',
+          sortOrder: const Value(1),
+        ),
+      );
+      final c3 = await into(analysisPowerColumns).insert(
+        AnalysisPowerColumnsCompanion.insert(
+          topicId: topicId,
+          name: '长短期利益',
+          sortOrder: const Value(2),
+        ),
+      );
+      final c4 = await into(analysisPowerColumns).insert(
+        AnalysisPowerColumnsCompanion.insert(
+          topicId: topicId,
+          name: '筹码与软肋',
+          sortOrder: const Value(3),
+        ),
+      );
+      final c5 = await into(analysisPowerColumns).insert(
+        AnalysisPowerColumnsCompanion.insert(
+          topicId: topicId,
+          name: '成本与反噬',
+          sortOrder: const Value(4),
+        ),
+      );
+      // Keep c1 referenced cleanly
+      assert(c1 > 0);
+
+      await into(analysisPowerRows).insert(
+        AnalysisPowerRowsCompanion.insert(
+          topicId: topicId,
+          characterName: const Value('黄仁勋'),
+          cellsJson: Value(
+            jsonEncode({
+              '$c2': '确保 CUDA 生态与 AI 工厂愿景在后创始人时代延续',
+              '$c3': '短期稳住市值与核心团队；长期完成制度化交接',
+              '$c4': '筹码：技术威望与核心架构话语权；软肋：极扁平管理结构强依赖个人',
+              '$c5': '交棒过快易引发组织失速；过慢则错失内部接班人历练窗口',
+            }),
+          ),
+          sortOrder: const Value(0),
+        ),
+      );
+      await into(analysisPowerRows).insert(
+        AnalysisPowerRowsCompanion.insert(
+          topicId: topicId,
+          characterName: const Value('华尔街机构'),
+          cellsJson: Value(
+            jsonEncode({
+              '$c2': '维持高估值确定性与可预测的季度业绩指引',
+              '$c3': '短期规避关键人风险折价；长期看毛利率与市占率护城河',
+              '$c4': '筹码：定价权与研究报告预期引导；软肋：缺乏产线与底层研发一手信息',
+              '$c5': '过度恐慌抛售可能踏空 AI 基础设施下一轮资本开支周期',
+            }),
+          ),
+          sortOrder: const Value(1),
+        ),
+      );
+
+      // Info items: known & unknown
+      await into(analysisInfoItems).insert(
+        AnalysisInfoItemsCompanion.insert(
+          topicId: topicId,
+          itemType: 'known',
+          content: '英伟达实行高度扁平化的直报架构，数十名高管直接向黄仁勋汇报，极少设置中间层级。',
+          sortOrder: const Value(0),
+        ),
+      );
+      await into(analysisInfoItems).insert(
+        AnalysisInfoItemsCompanion.insert(
+          topicId: topicId,
+          itemType: 'known',
+          content: 'CUDA 软件生态、NVLink 互联与台积电 CoWoS 产能绑定构成短期难以复制的护城河。',
+          sortOrder: const Value(1),
+        ),
+      );
+      await into(analysisInfoItems).insert(
+        AnalysisInfoItemsCompanion.insert(
+          topicId: topicId,
+          itemType: 'unknown',
+          content: '董事会内部是否已经秘密敲定唯一的继任者，或将采用联席 CEO 过渡方案。',
+          sortOrder: const Value(0),
+        ),
+      );
+      await into(analysisInfoItems).insert(
+        AnalysisInfoItemsCompanion.insert(
+          topicId: topicId,
+          itemType: 'unknown',
+          content: '交棒节点是否会与反垄断调查或出口管制窗口期重叠。',
+          sortOrder: const Value(1),
+        ),
+      );
+
+      // Dimensions (维度)
+      await into(analysisArticles).insert(
+        AnalysisArticlesCompanion.insert(
+          topicId: topicId,
+          kind: 'dimension',
+          slotA: const Value('组织架构与扁平化决策'),
+          content: const Value(
+            '高度扁平的组织在创始人精力充沛时具备极高的信息穿透率，但一旦切换为职业经理人，'
+            '缺乏中间层缓冲的组织可能会在跨部门资源协调上出现明显摩擦，需要提前 18–24 个月建立二号位决策机制。',
+          ),
+        ),
+      );
+      await into(analysisArticles).insert(
+        AnalysisArticlesCompanion.insert(
+          topicId: topicId,
+          kind: 'dimension',
+          slotA: const Value('资本市场叙事与估值溢价'),
+          content: const Value(
+            '创始人溢价不仅来自过往战绩，更来自「敢在共识形成前五年押注全栈路线」的信用背书。'
+            '继任者首年最核心的考验不是当季财报，而是能否延续下一代架构路线图的确定性。',
+          ),
+        ),
+      );
+
+      // Variables (变量: 决定[A]的变量：[B])
+      await into(analysisArticles).insert(
+        AnalysisArticlesCompanion.insert(
+          topicId: topicId,
+          kind: 'variable',
+          slotA: const Value('市值短期回撤幅度'),
+          slotB: const Value('继任方案透明度'),
+          content: const Value(
+            '若提前 12 个月公布明确交接时间表并保留董事长职务，市场可将关键人折价平滑消化；突发性公告则会放大算法交易的流动性冲击。',
+          ),
+        ),
+      );
+      await into(analysisArticles).insert(
+        AnalysisArticlesCompanion.insert(
+          topicId: topicId,
+          kind: 'variable',
+          slotA: const Value('云厂商自研芯片替代速度'),
+          slotB: const Value('继任方案透明度'),
+          content: const Value(
+            '当核心客户感知到英伟达战略路线可能出现摇摆时，会加速将推理侧工作负载迁移至自研 ASIC 以对冲单一供应商风险。',
+          ),
+        ),
+      );
+      await into(analysisArticles).insert(
+        AnalysisArticlesCompanion.insert(
+          topicId: topicId,
+          kind: 'variable',
+          slotA: const Value('市值短期回撤幅度'),
+          slotB: const Value('云厂商自研芯片替代速度'),
+          content: const Value(
+            '资本市场对远期市占率极为敏感，若客户替代节奏提速，估值倍数压缩会叠加关键人折价形成双击。',
+          ),
+        ),
+      );
+
+      // Perspectives (代入: 代入[A]的视角发现[B]是[C])
+      await into(analysisArticles).insert(
+        AnalysisArticlesCompanion.insert(
+          topicId: topicId,
+          kind: 'perspective',
+          slotA: const Value('华尔街机构'),
+          slotB: const Value('继任CEO'),
+          slotC: const Value('不确定性来源'),
+          content: const Value(
+            '在缺乏独立带队穿越周期的历史记录前，机构模型默认会给新任 CEO 贴上「执行风险折价」标签，直到连续三个季度兑现指引。',
+          ),
+        ),
+      );
+      await into(analysisArticles).insert(
+        AnalysisArticlesCompanion.insert(
+          topicId: topicId,
+          kind: 'perspective',
+          slotA: const Value('继任CEO'),
+          slotB: const Value('华尔街机构'),
+          slotC: const Value('必须用路线图锁定的盟友'),
+          content: const Value(
+            '与其在财报电话会里辩解个人风格差异，不如用公开透明的未来两年芯片节奏与软件订阅增速来锚定华尔街预期。',
+          ),
+        ),
+      );
+
+      // Endgames (终局情况① ②)
+      await into(analysisArticles).insert(
+        AnalysisArticlesCompanion.insert(
+          topicId: topicId,
+          kind: 'endgame',
+          slotA: const Value('温和交棒为执行董事长，库克式制度化运转'),
+          endgameIndex: const Value(1),
+          content: const Value(
+            '黄仁勋保留架构方向与重大生态合作背书，运营与供应链由资深内部高管接管，公司从天才驱动平稳进化为制度驱动。',
+          ),
+        ),
+      );
+      await into(analysisArticles).insert(
+        AnalysisArticlesCompanion.insert(
+          topicId: topicId,
+          kind: 'endgame',
+          slotA: const Value('创始人溢价消退，估值向成熟半导体龙头收敛'),
+          endgameIndex: const Value(2),
+          content: const Value(
+            '即便收入依然保持增长，若软件生态迭代放缓，市场将重新按硬件周期股框架定价，估值中枢出现结构性下移。',
+          ),
+        ),
+      );
+
+      // Why-Well (Why井: 3-level parallel branching tree)
+      final w1 = await into(analysisWhyNodes).insert(
+        AnalysisWhyNodesCompanion.insert(
+          topicId: topicId,
+          question: '市场对黄仁勋个人离任的敏感度远高于一般科技公司CEO',
+          answer: const Value('因为英伟达过去十年的关键转折几乎全部源于创始人逆共识的长期押注。'),
+          sortOrder: const Value(0),
+        ),
+      );
+      final w1a = await into(analysisWhyNodes).insert(
+        AnalysisWhyNodesCompanion.insert(
+          topicId: topicId,
+          parentId: Value(w1),
+          question: '逆共识长期押注难以被常规职业经理人复制',
+          answer: const Value('职业经理人的考核与任期周期偏短，难以承受连续 5–8 年高研发投入却无短期回报的董事会压力。'),
+          sortOrder: const Value(0),
+        ),
+      );
+      await into(analysisWhyNodes).insert(
+        AnalysisWhyNodesCompanion.insert(
+          topicId: topicId,
+          parentId: Value(w1),
+          question: '扁平直报架构放大了核心节点不可替代性',
+          answer: const Value('所有关键技术路线冲突最终都汇聚到 CEO 一人拍板，外部很难看见独立的二号决策中心。'),
+          sortOrder: const Value(1),
+        ),
+      );
+      await into(analysisWhyNodes).insert(
+        AnalysisWhyNodesCompanion.insert(
+          topicId: topicId,
+          parentId: Value(w1a),
+          question: '公开市场治理结构天然偏好可预测的季度业绩',
+          answer: const Value('根因在于二级市场激励与十年期底层架构创新的时间尺度错配，必须靠股权或创始人权威来桥接。'),
+          sortOrder: const Value(0),
+        ),
+      );
+
+      // Free-form Analysis Article directly under the topic (no special wrapper folder)
+      await into(analysisArticles).insert(
+        AnalysisArticlesCompanion.insert(
+          topicId: topicId,
+          kind: 'free',
+          slotA: const Value('为什么这次交棒不同于库克接替乔布斯'),
+          content: const Value(
+            '苹果在 2011 年已经拥有高度成熟的全球消费电子供应链与 iPhone 生态飞轮，库克只需要将运营效率推向极致；'
+            '而英伟达所处的 AI 算力周期仍处于架构路线剧烈演进期，每一代芯片与软件栈的取舍都需要创始人级别的技术直觉。',
+          ),
+        ),
+      );
+
+      // Activate all 7 optional module folders for the sample topic
+      await into(appMeta).insertOnConflictUpdate(
+        AppMetaCompanion(
+          key: Value('analysis_modules_$topicId'),
+          value: Value(jsonEncode(allAnalysisModuleKeys)),
+        ),
+      );
+    });
   }
 
   Future<void> seedBioAndAssetSampleData() async {
@@ -1252,6 +1652,346 @@ class AppDatabase extends _$AppDatabase {
     return (delete(bookNotes)..where((t) => t.id.equals(id))).go();
   }
 
+  // ==================== MODULE 7: ANALYSIS CRUD ====================
+
+  static const List<String> allAnalysisModuleKeys = [
+    'info',
+    'dimension',
+    'variable',
+    'perspective',
+    'endgame',
+    'power_matrix',
+    'why_well',
+  ];
+
+  static const List<String> defaultPowerMatrixColumns = [
+    'Character',
+    '目的与动机',
+    '长短期利益',
+    '筹码与软肋',
+    '成本与反噬',
+  ];
+
+  Stream<List<String>> watchAnalysisEnabledModules(int topicId) {
+    return (select(appMeta)
+          ..where((t) => t.key.equals('analysis_modules_$topicId')))
+        .watchSingleOrNull()
+        .map((row) {
+      if (row == null) return const <String>[];
+      try {
+        final decoded = jsonDecode(row.value);
+        if (decoded is List) {
+          return decoded.map((e) => '$e').toList();
+        }
+      } catch (_) {}
+      return const <String>[];
+    });
+  }
+
+  Future<void> enableAnalysisModule(int topicId, String moduleKey) async {
+    final key = 'analysis_modules_$topicId';
+    final row = await (select(appMeta)..where((t) => t.key.equals(key)))
+        .getSingleOrNull();
+    final list = <String>[];
+    if (row != null) {
+      try {
+        final decoded = jsonDecode(row.value);
+        if (decoded is List) list.addAll(decoded.map((e) => '$e'));
+      } catch (_) {}
+    }
+    if (!list.contains(moduleKey)) {
+      list.add(moduleKey);
+      await into(appMeta).insertOnConflictUpdate(
+        AppMetaCompanion(
+          key: Value(key),
+          value: Value(jsonEncode(list)),
+        ),
+      );
+    }
+  }
+
+  Future<void> disableAnalysisModule(int topicId, String moduleKey) async {
+    final key = 'analysis_modules_$topicId';
+    final row = await (select(appMeta)..where((t) => t.key.equals(key)))
+        .getSingleOrNull();
+    if (row == null) return;
+    final list = <String>[];
+    try {
+      final decoded = jsonDecode(row.value);
+      if (decoded is List) list.addAll(decoded.map((e) => '$e'));
+    } catch (_) {}
+    if (list.remove(moduleKey)) {
+      await into(appMeta).insertOnConflictUpdate(
+        AppMetaCompanion(
+          key: Value(key),
+          value: Value(jsonEncode(list)),
+        ),
+      );
+    }
+  }
+
+  Stream<List<AnalysisTopic>> watchAnalysisTopics() {
+    return (select(analysisTopics)
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
+  Future<int> createAnalysisTopic(String title, {String background = ''}) {
+    final now = DateTime.now();
+    return transaction(() async {
+      final topicId = await into(analysisTopics).insert(
+        AnalysisTopicsCompanion.insert(
+          title: title.trim(),
+          background: Value(background),
+          createdAt: Value(now),
+          updatedAt: Value(now),
+        ),
+      );
+      // Fresh user topic starts clean with 0 activated folders (user activates on demand)
+      await into(appMeta).insertOnConflictUpdate(
+        AppMetaCompanion(
+          key: Value('analysis_modules_$topicId'),
+          value: const Value('[]'),
+        ),
+      );
+      for (int i = 0; i < defaultPowerMatrixColumns.length; i++) {
+        await into(analysisPowerColumns).insert(
+          AnalysisPowerColumnsCompanion.insert(
+            topicId: topicId,
+            name: defaultPowerMatrixColumns[i],
+            sortOrder: Value(i),
+            isPrimary: Value(i == 0),
+          ),
+        );
+      }
+      return topicId;
+    });
+  }
+
+  Future<void> updateAnalysisTopic({
+    required int id,
+    String? title,
+    String? background,
+  }) {
+    return (update(analysisTopics)..where((t) => t.id.equals(id))).write(
+      AnalysisTopicsCompanion(
+        title: title != null ? Value(title.trim()) : const Value.absent(),
+        background:
+            background != null ? Value(background) : const Value.absent(),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<void> deleteAnalysisTopic(int id) async {
+    await (delete(appMeta)..where((t) => t.key.equals('analysis_modules_$id')))
+        .go();
+    await (delete(analysisTopics)..where((t) => t.id.equals(id))).go();
+  }
+
+  // -- 7b. Info Items (已知 / 未知) --
+
+  Stream<List<AnalysisInfoItem>> watchAnalysisInfoItems(int topicId) {
+    return (select(analysisInfoItems)
+          ..where((t) => t.topicId.equals(topicId))
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.sortOrder),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+        .watch();
+  }
+
+  Future<int> upsertAnalysisInfoItem(AnalysisInfoItemsCompanion companion) {
+    return into(analysisInfoItems).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deleteAnalysisInfoItem(int id) {
+    return (delete(analysisInfoItems)..where((t) => t.id.equals(id))).go();
+  }
+
+  // -- 7c. Articles (维度 / 变量 / 代入 / 终局) --
+
+  Stream<List<AnalysisArticle>> watchAllAnalysisArticles() {
+    return (select(analysisArticles)
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
+  Stream<List<AnalysisArticle>> watchAnalysisArticlesForTopic(int topicId) {
+    return (select(analysisArticles)
+          ..where((t) => t.topicId.equals(topicId))
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.endgameIndex),
+            (t) => OrderingTerm.desc(t.updatedAt),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+        .watch();
+  }
+
+  Future<int> createAnalysisArticle({
+    required int topicId,
+    required String kind,
+    String slotA = '',
+    String slotB = '',
+    String slotC = '',
+    String content = '',
+  }) {
+    final now = DateTime.now();
+    return transaction(() async {
+      int endgameIdx = 0;
+      if (kind == 'endgame') {
+        final existing = await (select(analysisArticles)
+              ..where(
+                (t) => t.topicId.equals(topicId) & t.kind.equals('endgame'),
+              ))
+            .get();
+        endgameIdx = existing.length + 1;
+      }
+      final id = await into(analysisArticles).insert(
+        AnalysisArticlesCompanion.insert(
+          topicId: topicId,
+          kind: kind,
+          slotA: Value(slotA.trim()),
+          slotB: Value(slotB.trim()),
+          slotC: Value(slotC.trim()),
+          endgameIndex: Value(endgameIdx),
+          content: Value(content),
+          createdAt: Value(now),
+          updatedAt: Value(now),
+        ),
+      );
+      await (update(analysisTopics)..where((t) => t.id.equals(topicId))).write(
+        AnalysisTopicsCompanion(updatedAt: Value(now)),
+      );
+      return id;
+    });
+  }
+
+  Future<void> updateAnalysisArticle({
+    required int id,
+    String? slotA,
+    String? slotB,
+    String? slotC,
+    String? content,
+  }) async {
+    final now = DateTime.now();
+    await (update(analysisArticles)..where((t) => t.id.equals(id))).write(
+      AnalysisArticlesCompanion(
+        slotA: slotA != null ? Value(slotA.trim()) : const Value.absent(),
+        slotB: slotB != null ? Value(slotB.trim()) : const Value.absent(),
+        slotC: slotC != null ? Value(slotC.trim()) : const Value.absent(),
+        content: content != null ? Value(content) : const Value.absent(),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
+  /// Deletes an article; if it is an Endgame (`终局`), automatically shifts and
+  /// renumbers all remaining Endgames in that topic cleanly to 1, 2, 3... (①②③...)
+  Future<void> deleteAnalysisArticle(int id) {
+    return transaction(() async {
+      final target = await (select(analysisArticles)
+            ..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+      if (target == null) return;
+      await (delete(analysisArticles)..where((t) => t.id.equals(id))).go();
+
+      if (target.kind == 'endgame') {
+        final remaining = await (select(analysisArticles)
+              ..where(
+                (t) =>
+                    t.topicId.equals(target.topicId) & t.kind.equals('endgame'),
+              )
+              ..orderBy([
+                (t) => OrderingTerm.asc(t.endgameIndex),
+                (t) => OrderingTerm.asc(t.id),
+              ]))
+            .get();
+        for (int i = 0; i < remaining.length; i++) {
+          final desired = i + 1;
+          if (remaining[i].endgameIndex != desired) {
+            await (update(analysisArticles)
+                  ..where((t) => t.id.equals(remaining[i].id)))
+                .write(AnalysisArticlesCompanion(endgameIndex: Value(desired)));
+          }
+        }
+      }
+    });
+  }
+
+  // -- 7d/7e. Power Matrix (势力表) --
+
+  Stream<List<AnalysisPowerColumn>> watchPowerColumns(int topicId) {
+    return (select(analysisPowerColumns)
+          ..where((t) => t.topicId.equals(topicId))
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.sortOrder),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+        .watch();
+  }
+
+  Stream<List<AnalysisPowerRow>> watchPowerRows(int topicId) {
+    return (select(analysisPowerRows)
+          ..where((t) => t.topicId.equals(topicId))
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.sortOrder),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+        .watch();
+  }
+
+  Future<int> addPowerColumn(int topicId, String name) async {
+    final existing = await (select(analysisPowerColumns)
+          ..where((t) => t.topicId.equals(topicId)))
+        .get();
+    return into(analysisPowerColumns).insert(
+      AnalysisPowerColumnsCompanion.insert(
+        topicId: topicId,
+        name: name.trim(),
+        sortOrder: Value(existing.length),
+      ),
+    );
+  }
+
+  Future<void> renamePowerColumn(int columnId, String name) {
+    return (update(analysisPowerColumns)..where((t) => t.id.equals(columnId)))
+        .write(AnalysisPowerColumnsCompanion(name: Value(name.trim())));
+  }
+
+  Future<void> deletePowerColumn(int columnId) {
+    return (delete(analysisPowerColumns)..where((t) => t.id.equals(columnId)))
+        .go();
+  }
+
+  Future<int> upsertPowerRow(AnalysisPowerRowsCompanion companion) {
+    return into(analysisPowerRows).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deletePowerRow(int rowId) {
+    return (delete(analysisPowerRows)..where((t) => t.id.equals(rowId))).go();
+  }
+
+  // -- 7f. Why-Well (Why井) --
+
+  Stream<List<AnalysisWhyNode>> watchWhyNodes(int topicId) {
+    return (select(analysisWhyNodes)
+          ..where((t) => t.topicId.equals(topicId))
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.sortOrder),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+        .watch();
+  }
+
+  Future<int> upsertWhyNode(AnalysisWhyNodesCompanion companion) {
+    return into(analysisWhyNodes).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deleteWhyNode(int id) {
+    return (delete(analysisWhyNodes)..where((t) => t.id.equals(id))).go();
+  }
+
   // ==================== JSON EXPORT / IMPORT BACKUP ====================
 
   Future<String> exportToJson() async {
@@ -1292,6 +2032,28 @@ class AppDatabase extends _$AppDatabase {
       'books': (await select(books).get()).map((e) => e.toJson()).toList(),
       'bookNotes':
           (await select(bookNotes).get()).map((e) => e.toJson()).toList(),
+      'analysisTopics':
+          (await select(analysisTopics).get()).map((e) => e.toJson()).toList(),
+      'analysisInfoItems': (await select(analysisInfoItems).get())
+          .map((e) => e.toJson())
+          .toList(),
+      'analysisArticles': (await select(analysisArticles).get())
+          .map((e) => e.toJson())
+          .toList(),
+      'analysisPowerColumns': (await select(analysisPowerColumns).get())
+          .map((e) => e.toJson())
+          .toList(),
+      'analysisPowerRows': (await select(analysisPowerRows).get())
+          .map((e) => e.toJson())
+          .toList(),
+      'analysisWhyNodes': (await select(analysisWhyNodes).get())
+          .map((e) => e.toJson())
+          .toList(),
+      'analysisModuleMeta': (await (select(appMeta)
+                ..where((t) => t.key.like('analysis_modules_%')))
+              .get())
+          .map((e) => e.toJson())
+          .toList(),
     };
     return const JsonEncoder.withIndent('  ').convert(payload);
   }
@@ -1299,6 +2061,12 @@ class AppDatabase extends _$AppDatabase {
   Future<void> importFromJson(String rawJson) async {
     final decoded = jsonDecode(rawJson) as Map<String, dynamic>;
     await transaction(() async {
+      await delete(analysisWhyNodes).go();
+      await delete(analysisPowerRows).go();
+      await delete(analysisPowerColumns).go();
+      await delete(analysisArticles).go();
+      await delete(analysisInfoItems).go();
+      await delete(analysisTopics).go();
       await delete(personRelations).go();
       await delete(personEvents).go();
       await delete(people).go();
@@ -1392,6 +2160,50 @@ class AppDatabase extends _$AppDatabase {
       for (final item in (decoded['bookNotes'] as List? ?? [])) {
         await into(bookNotes)
             .insert(BookNote.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['analysisTopics'] as List? ?? [])) {
+        await into(analysisTopics)
+            .insert(AnalysisTopic.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['analysisInfoItems'] as List? ?? [])) {
+        await into(analysisInfoItems)
+            .insert(AnalysisInfoItem.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['analysisArticles'] as List? ?? [])) {
+        await into(analysisArticles)
+            .insert(AnalysisArticle.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['analysisPowerColumns'] as List? ?? [])) {
+        await into(analysisPowerColumns)
+            .insert(AnalysisPowerColumn.fromJson(item as Map<String, dynamic>));
+      }
+      for (final item in (decoded['analysisPowerRows'] as List? ?? [])) {
+        await into(analysisPowerRows)
+            .insert(AnalysisPowerRow.fromJson(item as Map<String, dynamic>));
+      }
+      // Topological insertion for arbitrary N-level Why-Well trees
+      final pendingWhys = (decoded['analysisWhyNodes'] as List? ?? [])
+          .map((e) => AnalysisWhyNode.fromJson(e as Map<String, dynamic>))
+          .toList();
+      final insertedIds = <int>{};
+      int guard = pendingWhys.length + 2;
+      while (pendingWhys.isNotEmpty && guard-- > 0) {
+        final ready = pendingWhys
+            .where((n) => n.parentId == null || insertedIds.contains(n.parentId))
+            .toList();
+        if (ready.isEmpty) break;
+        for (final node in ready) {
+          await into(analysisWhyNodes).insert(node);
+          insertedIds.add(node.id);
+          pendingWhys.remove(node);
+        }
+      }
+      await (delete(appMeta)..where((t) => t.key.like('analysis_modules_%')))
+          .go();
+      for (final item in (decoded['analysisModuleMeta'] as List? ?? [])) {
+        await into(appMeta).insertOnConflictUpdate(
+          AppMetaData.fromJson(item as Map<String, dynamic>),
+        );
       }
     });
   }

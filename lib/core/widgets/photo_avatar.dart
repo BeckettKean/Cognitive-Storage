@@ -90,8 +90,8 @@ class StoredPhotoBox extends StatelessWidget {
     final p = context.palette;
     final bytes = MediaStorage.decodeDataUri(photoData);
     final shape = borderRadius > 0
-        ? ContinuousRectangleBorder(
-            borderRadius: BorderRadius.circular(borderRadius * 2.0),
+        ? AppleShapes.squircle(
+            borderRadius,
             side: BorderSide(color: p.border, width: 1),
           )
         : const RoundedRectangleBorder();

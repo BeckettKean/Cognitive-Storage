@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,7 +31,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
       ref.read(selectedPersonIdProvider.notifier).select(newId);
       if (openMobileDetail && mounted) {
         Navigator.of(context).push(
-          MaterialPageRoute(
+          CupertinoPageRoute(
             builder: (_) => _PersonDetailScaffold(personId: newId),
           ),
         );
@@ -46,7 +47,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     final p = context.palette;
 
     return peopleAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const Center(child: CupertinoActivityIndicator(radius: 12)),
       error: (err, _) => Center(child: Text('加载人脉失败：$err')),
       data: (allPeople) {
         final q = _search.trim().toLowerCase();
@@ -76,55 +77,52 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
         final headerBar = Padding(
           padding: EdgeInsets.fromLTRB(
             isDesktop ? 24 : 20,
-            isDesktop ? 22 : topInset + 10,
+            isDesktop ? 22 : topInset + 6,
             isDesktop ? 24 : 20,
-            14,
+            12,
           ),
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 10,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            alignment: WrapAlignment.spaceBetween,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (isDesktop) ...[
-                    Text('人脉', style: Theme.of(context).textTheme.displaySmall),
-                    const SizedBox(width: 18),
-                  ],
-                  ArchiveSegmentedTabs<bool>(
-                    compact: !isDesktop,
-                    items: const [
-                      ArchiveTabItem(value: false, label: '档案'),
-                      ArchiveTabItem(value: true, label: '关系图谱'),
-                    ],
-                    selected: _graphMode,
-                    onChanged: (v) => setState(() => _graphMode = v),
-                  ),
-                ],
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (allPeople.length >= 2)
-                    OutlinedButton.icon(
-                      onPressed: () => showRelationEditorDialog(
-                        context,
-                        ref,
-                        allPeople: allPeople,
-                        initialSourcePersonId: activePerson?.id,
+              AppleLargeTitleHeader(
+                title: '人脉',
+                subtitle: '共 ${allPeople.length} 位档案 · ${relations.length} 条关系',
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (allPeople.length >= 2)
+                      AppleGlassIconButton(
+                        icon: LucideIcons.link,
+                        tooltip: '建立关系',
+                        onTap: () => showRelationEditorDialog(
+                          context,
+                          ref,
+                          allPeople: allPeople,
+                          initialSourcePersonId: activePerson?.id,
+                        ),
                       ),
-                      icon: const Icon(LucideIcons.link, size: 15),
-                      label: const Text('建立关系'),
+                    const SizedBox(width: 4),
+                    AppleGlassIconButton(
+                      icon: LucideIcons.plus,
+                      tooltip: '新增人脉',
+                      iconColor: p.primaryAction,
+                      onTap: () => _addPerson(!isDesktop),
                     ),
-                  const SizedBox(width: 8),
-                  FilledButton.icon(
-                    onPressed: () => _addPerson(!isDesktop),
-                    icon: const Icon(LucideIcons.plus, size: 16),
-                    label: const Text('新增人脉'),
-                  ),
-                ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: isDesktop ? 240 : double.infinity,
+                child: ArchiveSegmentedTabs<bool>(
+                  expand: !isDesktop,
+                  items: const [
+                    ArchiveTabItem(value: false, label: '档案'),
+                    ArchiveTabItem(value: true, label: '关系图谱'),
+                  ],
+                  selected: _graphMode,
+                  onChanged: (v) => setState(() => _graphMode = v),
+                ),
               ),
             ],
           ),
@@ -142,7 +140,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
             onSelectPerson: (person) {
               ref.read(selectedPersonIdProvider.notifier).select(person.id);
               Navigator.of(context).push(
-                MaterialPageRoute(
+                CupertinoPageRoute(
                   builder: (_) => _PersonDetailScaffold(personId: person.id),
                 ),
               );
@@ -190,7 +188,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                                 .select(person.id);
                             if (!isSplit) {
                               Navigator.of(context).push(
-                                MaterialPageRoute(
+                                CupertinoPageRoute(
                                   builder: (_) =>
                                       _PersonDetailScaffold(personId: person.id),
                                 ),
@@ -283,18 +281,15 @@ class _PeopleListPane extends StatelessWidget {
     final hPad = isDesktop ? 16.0 : 20.0;
 
     return CustomScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         if (mobileHeader != null) SliverToBoxAdapter(child: mobileHeader!),
         SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 10),
-            child: TextField(
+            child: AppleSearchField(
+              hintText: '搜索姓名、外貌或利益关系',
               onChanged: onSearchChanged,
-              decoration: const InputDecoration(
-                hintText: '搜索姓名、外貌或利益关系',
-                prefixIcon: Icon(LucideIcons.search, size: 17),
-                isDense: true,
-              ),
             ),
           ),
         ),
@@ -345,90 +340,104 @@ class _PeopleListPane extends StatelessWidget {
               hPad,
               2,
               hPad,
-              isDesktop ? 24 : 110,
+              isDesktop ? 24 : 114,
             ),
-            sliver: SliverList.separated(
-              itemCount: people.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final person = people[index];
-                final selected = person.id == selectedId;
-                final tone = InterestTone.fromCode(person.interestWithMeType);
-                return AppleTapScale(
-                  pressedScale: 0.98,
-                  onTap: () => onSelectPerson(person),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 140),
-                    padding: const EdgeInsets.all(14),
-                    decoration: ShapeDecoration(
-                      color: selected
-                          ? p.surface
-                          : p.surfaceElevated.withValues(alpha: 0.65),
-                      shape: ContinuousRectangleBorder(
-                        borderRadius: BorderRadius.circular(32),
-                        side: BorderSide(
-                          color: selected ? p.primaryAction : p.border,
-                          width: selected ? 1.3 : 1,
-                        ),
-                      ),
-                      shadows: selected ? p.cardShadow : null,
-                    ),
-                    child: Row(
-                      children: [
-                        StoredPhotoAvatar(
-                          name: person.name,
-                          photoData: person.photoData,
-                          size: 44,
-                          borderColor:
-                              p.colorForTone(tone).withValues(alpha: 0.6),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      person.name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: -0.2,
-                                      ),
-                                    ),
-                                  ),
-                                  InterestTonePill(
-                                    tone: tone,
-                                    compact: true,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                person.interestWithMe.isNotEmpty
-                                    ? person.interestWithMe
-                                    : (person.frequentClothing.isNotEmpty
-                                        ? person.frequentClothing
-                                        : '暂无补充说明'),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: p.textSecondary,
+            sliver: SliverToBoxAdapter(
+              child: AppleGroupedSection(
+                dividerIndent: 72,
+                children: [
+                  for (final person in people)
+                    Builder(
+                      builder: (context) {
+                        final selected = isDesktop && person.id == selectedId;
+                        final tone =
+                            InterestTone.fromCode(person.interestWithMeType);
+                        return AppleTapScale(
+                          semanticsLabel: person.name,
+                          pressedScale: 0.99,
+                          onTap: () => onSelectPerson(person),
+                          child: AnimatedContainer(
+                            duration: context.reduceMotion
+                                ? Duration.zero
+                                : AppleMotion.fast,
+                            color: selected
+                                ? p.primaryAction.withValues(
+                                    alpha: p.isDark ? 0.16 : 0.08,
+                                  )
+                                : Colors.transparent,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            child: Row(
+                              children: [
+                                StoredPhotoAvatar(
+                                  name: person.name,
+                                  photoData: person.photoData,
+                                  size: 44,
+                                  borderColor: p
+                                      .colorForTone(tone)
+                                      .withValues(alpha: 0.55),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              person.name,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w600,
+                                                letterSpacing: -0.25,
+                                                color: p.textPrimary,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          InterestTonePill(
+                                            tone: tone,
+                                            compact: true,
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        person.interestWithMe.isNotEmpty
+                                            ? person.interestWithMe
+                                            : (person.frequentClothing.isNotEmpty
+                                                ? person.frequentClothing
+                                                : '暂无补充说明'),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          color: p.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Icon(
+                                  LucideIcons.chevronRight,
+                                  size: 16,
+                                  color: p.textMuted.withValues(alpha: 0.65),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        );
+                      },
                     ),
-                  ),
-                );
-              },
+                ],
+              ),
             ),
           ),
       ],
@@ -461,7 +470,7 @@ class _PersonDetailScaffold extends ConsumerWidget {
         allPeople: allPeople,
         onJumpToPerson: (targetId) {
           Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
+            CupertinoPageRoute(
               builder: (_) => _PersonDetailScaffold(personId: targetId),
             ),
           );
